@@ -75,7 +75,7 @@ td,th{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px
 .hero{background:var(--hot);color:#111;padding:20px 16px}.hero p{font-weight:600;margin:6px 0 16px}
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 #grid i{aspect-ratio:1;border:2px solid #111;border-radius:3px}#grid i.on{background:#111}#grid b{font-size:13px;text-align:center}
-details{background:var(--bg);margin-bottom:8px;padding:0 16px}
+.tl{border-top:1px solid var(--line);padding-top:14px}details{background:var(--bg);margin-bottom:8px;padding:0 16px}
 summary{min-height:64px;padding:12px 0;cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;list-style:none}
 summary::-webkit-details-marker{display:none}summary strong{display:block;line-height:1.3}summary em{font-style:normal;font-weight:700;flex:none}
 .now{background:var(--hot);color:#111;border-radius:3px;padding:1px 7px;font-size:13px;font-weight:700}
@@ -101,7 +101,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <main id="v-mcq" hidden></main>
 <main id="v-path" hidden>
 <div class="hero"><h1>Your path to CC</h1><p id="count">50 sessions over 10 weeks</p><div id="grid" role="img" aria-label="Sessions done by week"></div></div>
-<div style="height:8px"></div><div id="weeks"></div>
+<div style="height:8px"></div><div id="weeks"></div><div id="tour"></div>
 <div class="card pad"><h2>The exam</h2>
 <table>
 <tr><th>Questions</th><td>100–125, adaptive</td></tr>
@@ -2641,6 +2641,19 @@ $("v-quiz").addEventListener("click",async e=>{
 /* Path */
 const today=now();let cur=0;weeks.forEach((w,i)=>{if(w[0]<=today)cur=i});
 $("weeks").innerHTML=weeks.map((w,i)=>`<details ${i===cur?"open":""}><summary><span><strong>Week ${i+1}: ${w[2]}</strong><small>${w[1]}</small> ${i===cur?`<b class="now">${today>=weeks[0][0]?"This week":"Start here"}</b>`:""}</span><em id="n${i}">0/5</em></summary>${w[3].map((s,j)=>{const k=`w${i+1}s${j+1}`;return`<div class="t"><label><input type="checkbox" id="${k}" disabled><span>${s}</span></label>${links[k]?`<a href="${links[k]}">Open</a>`:""}</div>`}).join("")}</details>`).join("")+`<details><summary><span><strong>After CC: telco to security</strong><small>About 3–6 months</small></span><em id="nk">0/${career.length}</em></summary>${career.map((s,i)=>`<div class="t"><label><input type="checkbox" id="k${i+1}" disabled><span>${s}</span></label>${i?"":'<a href="#lesson-22">Open</a>'}</div>`).join("")}</details>`;
+/* Real product tour: one vendor's public pages, matched to the weeks. [week, page name, path, lesson, task, answer] Nothing is saved. */
+const tour=[
+["1","Exposure","exposure/",2,"This page says that weaknesses are not equally dangerous. Why not? Use the words asset, threat, likelihood and impact.","A weakness matters more when attackers can reach it and use it (likelihood), and when the asset behind it is important (impact). So fix the biggest risk first, not the longest list."],
+["2","Endpoint Security","endpoint/",4,"Find Device Control, File Integrity and Endpoint Isolation. Is each one preventive, detective or corrective?","Device Control prevents the use of USB drives. File Integrity detects changes. Endpoint Isolation limits the damage after an attack, so it is corrective. All three are technical controls."],
+["3","Trust","trust/",5,"Can a product make a company compliant? Say yes or no, and why.","No, and the company's own FAQ says so. A product can check controls and collect evidence. People must still set policies, accept risks and pass the audit."],
+["4","ROI calculator","resources/#roi",8,"The calculator shows hours saved. Is that proof that a company is safer?","No. It measures effort, not risk, and the time saved is a number that you type in. Better measures are time to detect, time to respond and the number of serious open weaknesses."],
+["5","Identity","identity/",9,"Find “dormant accounts” and “excessive privileges”. Which simple process fixes each one?","Dormant accounts: remove access when people leave, and run access reviews. Excessive privileges: least privilege, checked again when someone changes role."],
+["6","Network Security","network/",12,"You may know NetFlow from telecoms. How can the same data help a security team?","A NOC uses it for traffic and capacity. A SOC looks for strange patterns, such as a server that sends a lot of data at night, or one PC that contacts many others."],
+["7","FAQ: deployment options","resources/#faq",14,"The FAQ lists SaaS, private cloud and on-premises. Who looks after the servers in each one?","SaaS: the provider. On-premises: the customer. Private cloud: it depends on the contract, so ask. In every case, the customer still decides who gets access to its data."],
+["8","SIEM","siem/",16,"Explain log management, correlation and UEBA in one sentence each.","Log management collects and keeps logs. Correlation links events from different systems into one story. UEBA learns what is normal for a user or device and shows what is unusual."],
+["9","SOAR","soar/",17,"Why does automatic response need an approval step and a rollback?","An automatic action can be wrong and could stop a real service. Approval keeps a person in control of serious actions, and rollback restores the service quickly."],
+["10","Telecom and ISP","industries/#telecom",22,"Choose three items from the telecom list. For each one, name an attack and a control. Then explain one aloud, as if in an interview.","Example: SS7 signalling. Attack: messages that redirect SMS codes. Controls: a signalling firewall, monitoring, and login codes that don't use SMS. The telecom case book has more."]];
+$("tour").innerHTML='<details><summary><span><strong>Real product tour: NCYBRIX</strong><small>Optional, about 10 minutes a week</small></span><em>'+tour.length+' looks</em></summary><p>Do each look after that week\'s lessons. You practise reading a security company\'s website with exam knowledge, which also helps in interviews and tenders.</p><p><small>This is a company\'s sales site, not a course, and it isn\'t in the CC exam. In December 2026 it described its products as in pilot or in development, so treat what it says as claims to question. Listing it here isn\'t a recommendation to buy.</small></p>'+tour.map(([w,n,p,l,q,a])=>'<div class="tl"><h3>Week '+w+": "+n+'</h3><p><a href="https://ncybrix.com/'+p+'" target="_blank" rel="noopener">Open the page</a> · <a href="#lesson-'+l+'">Lesson '+l+"</a></p><p>"+q+'</p><details style="padding:0;margin:0"><summary style="min-height:48px"><strong>Show an answer</strong></summary><p>'+a+"</p></details></div>").join("")+"</details>";
 function drawPath(){
   career.forEach((_,i)=>{const e=$("k"+(i+1));e.checked=!!done["k"+(i+1)];e.disabled=!ready});$("nk").textContent=career.filter((_,i)=>done["k"+(i+1)]).length+"/"+career.length;
   let n=0,c="";for(let s=1;s<=5;s++)for(let w=1;w<=10;w++)c+=`<i class="${done["w"+w+"s"+s]?"on":""}"></i>`;
