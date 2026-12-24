@@ -82,6 +82,8 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 .t input{width:24px;height:24px;flex:none;accent-color:var(--hot);margin:1px 0}.t input:checked+span{color:var(--mute);text-decoration:line-through}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 [hidden]{display:none!important}
+.rs h2{font-size:22px;margin:22px 0 6px}.rs table{margin:0}.rs th{width:38%;font-weight:700;overflow-wrap:break-word}.rs td{padding-right:0}.rs td button{width:100%;min-height:44px;color:var(--mute)}.rs+.rs{border-top:8px solid var(--ground)}
+@media print{@page{size:A4;margin:9mm 10mm}:root,:root[data-theme]{color-scheme:light}body{background:#fff;padding:0;font-size:10pt}header,#tabs,#save,.np,.ask,.act{display:none!important}main{max-width:none}.rs{padding:0;min-height:0;break-after:page}.rs:last-child{break-after:auto}.rs+.rs{border:0}.rs h1{font-size:22pt}.rs>small{font-size:9pt}.rs .cols{columns:2;column-gap:7mm}.rs h2{font-size:14pt;margin:9pt 0 2pt;break-after:avoid}.rs section{break-inside:avoid}.rs .cols{margin-top:8pt}.rs section:first-child h2{margin-top:0}.rs table{font-size:10.2pt;line-height:1.3}.rs th,.rs td{padding:2pt 5pt 2pt 0}.rs tr{break-inside:avoid}}
 </style>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="CC study">
@@ -1821,6 +1823,232 @@ H|A supplier's update is signed correctly, but it contains hidden malware. What 
 },{});
 
 /* Written practice: domain|kind|question|checklist|model answer|usual mistake|lesson. Saved by position, so add new lines only at the end. */
+/* Revision sheets: "# title|note" starts a sheet, "## heading" a block, then "cue|answer". Each sheet must still fit one A4 page. */
+const sheets=`# Security Principles|About 24% of the exam. Lessons 1 to 4.
+## The goals
+Confidentiality|Only the right people can see it. Encryption, access control.
+Integrity|Accurate, not wrongly changed. Hashing, change approval.
+Availability|Works when needed. Backups, spare systems.
+Non-repudiation|A person can't credibly deny an action. Digital signatures, no shared accounts.
+Privacy|A person's right to control how their personal data is used.
+## Logging in
+Identification|You claim who you are: a username.
+Authentication|You prove it.
+Authorization|What you may do.
+Accounting|A record of what you did.
+MFA|Two or more different kinds: know, have, are. Password plus PIN isn't MFA.
+## Risk
+Asset, threat, vulnerability|What has value; what could harm it; the weakness.
+Risk|The chance that a threat uses a vulnerability and harms the asset.
+How to rate a risk|Likelihood and impact. Qualitative uses words, quantitative uses numbers.
+Four responses|Avoid (stop it), mitigate (reduce it), transfer (insurance), accept (with approval).
+Residual risk|What is left after you respond.
+Risk appetite|How much risk senior management is willing to take.
+Risk cycle|Identify, assess, respond, monitor.
+## Rules
+Law|Must be followed. GDPR: EU personal data. HIPAA: US health data.
+Policy|What and why. Approved by management.
+Standard|Exactly what. Required.
+Procedure|How. Steps in order.
+Guideline|Advice. Optional.
+## Controls
+Three types|Technical (systems), administrative (people and rules), physical (guards a place).
+Four jobs|Prevent, detect, correct, deter. Some books add recover.
+Due diligence|Finding out: research and check.
+Due care|Acting sensibly on what you know.
+## Code of Ethics, in order
+1|Protect society, the common good, public trust and the infrastructure.
+2|Act honorably, honestly, justly, responsibly and legally.
+3|Give diligent and competent service to principals (employer, clients).
+4|Advance and protect the profession.
+# Security Governance|About 17% of the exam. Lessons 5 to 8.
+## GRC
+Governance|Sets direction and decides who is responsible.
+Risk|Finds what could go wrong and decides what to do.
+Compliance|Shows that laws, contracts and own rules are followed. A minimum, not full security.
+NIST CSF 2.0|Govern, Identify, Protect, Detect, Respond, Recover.
+ISO/IEC 27001|Requirements for managing information security. Can be certified.
+PCI DSS|Payment card rules. A contract duty, not a law.
+## Keeping the business going
+Business continuity (BC)|Keeps the most important work going.
+Disaster recovery (DR)|Restores IT systems and data.
+BIA|Finds the key activities, what they depend on, and how long they can stop.
+MTD|Longest downtime before the harm is unacceptable.
+RTO|How quickly it must be back. Shorter than the MTD.
+RPO|How much recent data you can afford to lose.
+Always first|Human safety.
+Plan tests, light to heavy|Read-through, tabletop, simulation, parallel, full interruption.
+## Backups and sites
+Full|Copies everything. Simplest to restore.
+Differential|Changes since the last full. Restore needs two sets.
+Incremental|Changes since any last backup. Quick to make, slowest to restore.
+3-2-1|Three copies, two kinds of storage, one kept elsewhere.
+Hot, warm, cold site|Ready with data; some equipment; space and power only.
+RAID|Survives a failed disk. It isn't a backup.
+## People
+Phishing family|Spear: one target. Whaling: leaders. Smishing: text. Vishing: phone.
+Tailgating, piggybacking|Follows without consent; is let in by someone.
+Pretexting, baiting|An invented story; an infected USB stick left to be found.
+Best response|Stop, verify through another trusted channel, report.
+Passwords|Long, unique, in a manager, with MFA. Change when there are signs of theft.
+Awareness, training, education|Changes attention; builds a skill; builds understanding.
+## Measuring
+KPI|How well are we doing against a goal?
+KRI|Is danger rising? An early warning.
+Dashboard, scorecard, report|Live view; progress against targets; advice for a decision.
+# Identity and Access Management|About 20% of the exam. Lessons 9 and 10.
+## The identity lifecycle
+Four steps|Define the role, provision, review, deprovision.
+Biggest danger|A forgotten account of someone who has left.
+Privilege creep|Old access is kept after each job change. Cure: remove it, and review often.
+Service accounts|Accounts for programs, devices and AI agents. Need an owner, review and removal.
+## Principles
+Least privilege|Only the permissions that the job needs.
+Need to know|Only the information that the task needs.
+Separation of duties|One person can't finish a sensitive task alone.
+Collusion|Two people work together to beat separation of duties.
+Dual control|Two people must act together, like two keys for a vault.
+## Access control models
+DAC|The owner decides.
+MAC|The system enforces labels, such as Secret. Owners can't override.
+RBAC|Access comes with the job role.
+ABAC|Rules combine facts: department, device, place, time.
+## Which model is it?
+"The file owner grants access"|DAC
+"Clearance and labels"|MAC
+"Based on job function"|RBAC
+"Managed laptop, in office hours"|ABAC
+## Tools
+PAM|Protects admin accounts: separate account, MFA, just in time, recorded.
+SSO|One login for many systems. Add MFA, as one theft opens many doors.
+Federation|Organisations trust each other's logins.
+SAML, OpenID Connect|Common ways to pass a login between systems.
+Directory|The list of users and groups.
+Provisioning tool|Creates, changes and removes accounts from HR records.
+## Physical access
+Mantrap (vestibule)|Two doors, one opens at a time. Stops tailgating.
+Cameras|Mostly detect. Visible ones also deter.
+Visitors|Log, badge and escort.
+## AI
+AI agent|Own account, least privilege, regular review. Must not request and approve.
+Impossible travel|Two logins too far apart for the time between them.
+# Networking and Cloud Security|About 21% of the exam. Lessons 11 to 14.
+## OSI layers
+7 Application|HTTP, DNS
+6 Presentation|Format and encoding
+5 Session|Keeps a conversation open
+4 Transport|TCP, UDP, ports
+3 Network|IP addresses, routers
+2 Data link|MAC addresses, switches
+1 Physical|Cables, radio signals
+TCP or UDP|TCP checks delivery. UDP is faster and just sends.
+## Protection
+Firewall|Allows or blocks by rules. Start with deny by default.
+WAF|Protects a website, for example from SQL injection.
+IDS or IPS|IDS alerts. IPS alerts and blocks.
+VPN|Encrypted tunnel. Remote access or site to site.
+Segmentation|Zones that limit lateral movement. VLAN, DMZ, micro-segmentation.
+DMZ|A middle zone for public servers.
+Defense in depth|Several different layers.
+Zero trust|Never trust, always verify. Assume an attacker is inside.
+Wi-Fi|WPA3, or WPA2. Never WEP. Guests on their own network.
+IoT and ICS|Separate network. In ICS, safety and availability come first.
+## Attacks
+DDoS|Many machines flood a service. Harms availability.
+On-path|Someone secretly sits between two parties.
+Spoofing|Pretends to be another address or sender.
+DNS poisoning|A false answer sends you to a fake site.
+Evil twin|A fake hotspot with a familiar name.
+Bluejacking, bluesnarfing|Unwanted messages; stolen data.
+## Cloud
+Five features|Self-service, broad access, resource pooling, rapid elasticity, measured service.
+IaaS|You rent servers. You manage the operating system.
+PaaS|You bring code and data.
+SaaS|Ready-made software.
+Public, private, community, hybrid|Anyone; one organisation; shared need; a mix.
+Always yours|Your data, who has access, your devices, and the accountability.
+Always the provider's|Buildings, hardware, physical network.
+SLA|The provider's promises, such as uptime.
+# Operations and Incident Response|About 17% of the exam. Lessons 15 to 18.
+## Data
+Life of data|Create, store, use, share, archive, destroy.
+Three states|At rest: disk encryption. In transit: TLS or VPN. In use: limit access.
+Owner, custodian|Owner decides the classification. Custodian protects it.
+Label, mask, retention|Marks it; hides part of it; how long to keep it.
+Clear, purge, destroy|Overwrite; resist a laboratory; shred or burn.
+Data remanence|What is left after weak deletion.
+## Encryption
+Symmetric|One shared key. Fast. AES.
+Asymmetric|Public and private key. Slower. RSA, ECC.
+Send Maya a secret|Encrypt with Maya's public key.
+Hash|One-way. Proves integrity. SHA-256, not MD5. Add a salt for passwords.
+Digital signature|Made with your private key. Doesn't hide the message.
+Quantum-resistant|ML-KEM for keys. ML-DSA and SLH-DSA for signatures.
+## Monitoring
+Event, alert, incident|Happened; worth a look; harms or threatens security.
+SIEM|Collects logs, links events, raises alerts.
+False positive, false negative|Alarm with no problem; problem with no alarm (more dangerous).
+Triage|Rank by impact and urgency.
+IoC|A clue left behind, such as a bad address or file hash.
+Virus, worm, Trojan|Needs a person; spreads by itself; pretends to be useful.
+APT, zero-day|Skilled group that stays hidden; flaw used before a fix exists.
+## Incident response, in order
+1 to 3|Prepare; detect and analyse; contain.
+4 to 6|Eradicate; recover; lessons learned.
+Infected PC|Disconnect it. Don't switch it off unless told to.
+Chain of custody|Who held the evidence, and when.
+## Assets and change
+Asset life|Buy, deploy, maintain, retire. Replace at end of life, or isolate.
+Baseline, hardening|Approved secure setup; removing what isn't needed.
+Change|Request, review risk, approve, test, make it with a rollback plan, record.
+## Testing
+First of all|Written permission and an agreed scope.
+Scan, penetration test|Finds weaknesses automatically; a skilled person uses them.
+Red, blue, purple|Attacks; defends; both together.
+SAST, DAST|Reads the code; tests the running app.
+# Easy to mix up, numbers and AI|For the last week. All lessons.
+## Easy to mix up
+Authentication or authorization|Who are you? What may you do?
+Privacy or confidentiality|Your rights over your data; keeping it from the wrong people.
+Threat or vulnerability|Could cause harm; the weakness. You can usually fix only the weakness.
+BC or DR|Business keeps working; IT is restored.
+RTO or RPO|Time to be back; data you can lose.
+MAC|Mandatory access control, or a hardware address in networking.
+Least privilege or need to know|Permissions; information.
+IDS or IPS|Tells you; stops it.
+Contain or eradicate|Stop the spread; remove the cause.
+Encrypt or sign|Their public key hides; your private key signs.
+Encrypt or hash|Can be reversed with the key; can't be reversed.
+## Ports
+22|SSH
+23|Telnet, not encrypted
+25|SMTP, sending email
+53|DNS
+80|HTTP, not encrypted
+443|HTTPS
+3389|RDP, Windows remote desktop
+## Addresses
+IPv4, IPv6|32 bits; 128 bits.
+Private IPv4|10.x, 172.16 to 172.31, 192.168.x
+NAT|Many private addresses share one public address.
+## AI words
+Model poisoning|Tampered training data teaches the model the wrong thing.
+Prompt injection|Hidden instructions trick an AI into doing something it shouldn't.
+Model drift|Accuracy falls as the world changes.
+Hallucination, bias|False but confident; unfair because of its data.
+Who is responsible?|A person, always.
+## Exam day
+Questions, time|100 to 125, in 2 hours. No going back.
+Pass|700 out of 1000, a scaled score.
+Speed|Near question 60 after one hour, never below 50.
+Not finished|Not reaching question 100 is an automatic fail.
+IDs|Two originals, both in date. Name must match the booking.
+Arrive|30 minutes early.
+## When two answers look right
+Life in danger|Choose human safety.
+"First" or "best"|Find the word. Permission, policy and checking usually come before action.
+Manager or technician|Management decides on risk. Security advises.`;
+
 /* Home labs: t title, m minutes, b needs, g goal, s steps [text, command], k what you should see, x if it doesn't work, e exam words, p proof line, l lesson, c caution. Steps are saved by position: never reorder them, and add new labs only at the end. */
 const labs=[
 {t:"Check your home network",m:30,b:"Your own router and its admin password",g:"Find every device on your network, and close the easy doors.",
@@ -2101,7 +2329,7 @@ document.addEventListener("click",async e=>{
 /* Lessons */
 function drawLessons(n){
   const v=$("v-lessons"),l=lessons.find(x=>x.id===n);
-  if(!l){v.innerHTML=`<div class="pad"><h1>Lessons</h1><p>One idea per screen. You can stop anywhere and pick up on either device.</p></div><a class="row" href="#glossary"><span><strong>Glossary</strong><small>${glossary.length} words and abbreviations, searchable</small></span><em>Open</em></a><a class="row" href="#labs"><span><strong>Home labs</strong><small>${labs.length} safe experiments with free tools, step by step</small></span><em>Open</em></a><a class="row" href="#cases"><span><strong>Telecom case book</strong><small>${cases.length} stories: what happened, what failed and how to defend</small></span><em>Open</em></a><a class="row" href="#companies"><span><strong>Security companies</strong><small>${companies.length} names: what they do, who buys them and who owns them</small></span><em>Open</em></a>`+lessons.map((l,x)=>{const k=les["l"+l.id]||{};return(x===18?`<h2 class="grp">Real world and career</h2>`:x===22?`<h2 class="grp">Before the exam</h2>`:x%2||x>18?"":`<h2 class="grp">Week ${x/2+1}</h2>`)+`<a class="row" href="#lesson-${l.id}"><span><strong>Lesson ${l.id}: ${l.t}</strong><small>${l.m} · ${l.s.length} short parts</small></span><em>${k.done?"Done":k.step?`${k.step+1}/${l.s.length}`:"Start"}</em></a>`}).join("")+`<p class="pad">Week 10 is for revision. Finished everything? Try the <a href="#quiz">mock exams</a>.</p>`;return}
+  if(!l){v.innerHTML=`<div class="pad"><h1>Lessons</h1><p>One idea per screen. You can stop anywhere and pick up on either device.</p></div><a class="row" href="#glossary"><span><strong>Glossary</strong><small>${glossary.length} words and abbreviations, searchable</small></span><em>Open</em></a><a class="row" href="#sheets"><span><strong>Revision sheets</strong><small>Six one-page summaries to test yourself or print</small></span><em>Open</em></a><a class="row" href="#labs"><span><strong>Home labs</strong><small>${labs.length} safe experiments with free tools, step by step</small></span><em>Open</em></a><a class="row" href="#cases"><span><strong>Telecom case book</strong><small>${cases.length} stories: what happened, what failed and how to defend</small></span><em>Open</em></a><a class="row" href="#companies"><span><strong>Security companies</strong><small>${companies.length} names: what they do, who buys them and who owns them</small></span><em>Open</em></a>`+lessons.map((l,x)=>{const k=les["l"+l.id]||{};return(x===18?`<h2 class="grp">Real world and career</h2>`:x===22?`<h2 class="grp">Before the exam</h2>`:x%2||x>18?"":`<h2 class="grp">Week ${x/2+1}</h2>`)+`<a class="row" href="#lesson-${l.id}"><span><strong>Lesson ${l.id}: ${l.t}</strong><small>${l.m} · ${l.s.length} short parts</small></span><em>${k.done?"Done":k.step?`${k.step+1}/${l.s.length}`:"Start"}</em></a>`}).join("")+`<p class="pad">Week 10 is for revision. Finished everything? Try the <a href="#quiz">mock exams</a>.</p>`;return}
   const i=step[n]??=(les["l"+n]?.done?0:Math.min(les["l"+n]?.step||0,l.s.length-1)),last=i===l.s.length-1,k=`l${n}-${i+1}`;
   v.innerHTML=`<div class="sheet"><a class="back" href="#lessons">All lessons</a><br><small>Lesson ${n}: ${l.t} · part ${i+1} of ${l.s.length}</small><div class="bar"><i style="width:${(i+1)/l.s.length*100}%"></i></div><h1>${l.s[i][0]}</h1>${l.s[i][1]}<div class="go">${i?`<button type="button" data-d="-1">Back</button>`:""}<button type="button" class="main" data-d="1">${last?(l.to?"Open my path":l.next?"Next lesson":"Take the quiz"):"Next"}</button></div><div class="act" style="margin-top:20px">${askBtn(k)}</div>${askHTML(k)}</div>`;
   thread(k);
@@ -2278,6 +2506,23 @@ function drawLabs(n){
 const labScore=n=>{$("ls").textContent=ldone(n)?"Lab finished. Now save your proof.":lbits(n)+" of "+labs[n-1].s.length+" steps done."};
 const lnow=()=>{const [a,n]=location.hash.slice(1).split("-");return a==="lab"&&labs[n-1]?+n:0};
 $("v-lessons").addEventListener("change",e=>{const p=e.target.dataset.lab,n=lnow();if(p===undefined||!n)return;const b=lb[lid(n)]?.steps||0;lb[lid(n)]={steps:e.target.checked?b|1<<p:b&~(1<<p)};put("labs/"+lid(n),lb[lid(n)]);labScore(n);mark()});
+/* Revision sheets */
+const SH=sheets.split(/^# /m).slice(1).map(s=>{const [a,...b]=s.trim().split(/^## /m),[t,n]=a.trim().split("|");return{t,n,g:b.map(x=>{const [y,...z]=x.trim().split("\n");return{h:y,r:z.map(l=>l.split("|"))}})}});
+let cover=false;
+const sheetHTML=(x,hide)=>'<div class="sheet rs"><a class="back np" href="#sheets">All sheets</a><h1>'+x.t+"</h1><small>"+x.n+'</small><div class="cols">'+x.g.map((g,i)=>"<section><h2>"+g.h+"</h2><table>"+g.r.map((r,j)=>"<tr><th>"+r[0]+"</th><td>"+(hide?'<button type="button" data-u="'+i+"-"+j+'" aria-label="Show the answer for '+r[0].replace(/"/g,"&quot;")+'">Show</button>':r[1])+"</td></tr>").join("")+"</table></section>").join("")+"</div></div>";
+const sheetNow=()=>{const [a,n]=location.hash.slice(1).split("-");return a==="sheet"?+n||0:0};
+function drawSheets(n){
+  const v=$("v-lessons"),x=SH[n-1],all=n===SH.length+1;
+  if(!x&&!all){cover=false;v.innerHTML='<div class="pad"><a class="back" href="#lessons">All lessons</a><h1>Revision sheets</h1><p>One page for each exam domain, plus one for numbers and things that are easy to mix up. Cover the answers and test yourself, or print them.</p></div>'+SH.map((s,i)=>'<a class="row" href="#sheet-'+(i+1)+'"><span><strong>'+s.t+"</strong><small>"+s.n+"</small></span><em>Open</em></a>").join("")+'<a class="row" href="#sheet-'+(SH.length+1)+'"><span><strong>All six sheets</strong><small>For printing: six A4 pages</small></span><em>Open</em></a>';return}
+  const hide=cover&&!all;
+  v.innerHTML='<div class="pad np" style="padding-bottom:0"><div class="go" style="margin-top:0">'+(all?"":'<button type="button" class="main" data-sh="cover" aria-pressed="'+hide+'">'+(hide?"Show all answers":"Cover the answers")+"</button>")+'<button type="button" data-sh="print">Print</button></div><p id="sn" role="status">'+(hide?"Say each answer aloud, then tap Show to check.":"")+"</p>"+(OFFLINE?"":'<p><small>If Print does nothing here, open the same sheet on <a href="https://jkdholakiya.github.io/cc-study/#sheet-'+n+'" target="_blank" rel="noopener">your GitHub page</a>.</small></p>')+"</div>"+(all?SH.map(s=>sheetHTML(s)).join(""):sheetHTML(x,hide))+(all?"":'<div class="pad np"><a class="main btn" href="'+(n<SH.length?"#sheet-"+(n+1):"#sheets")+'">'+(n<SH.length?"Next sheet":"All sheets")+"</a></div>");
+}
+$("v-lessons").addEventListener("click",e=>{
+  const b=e.target.closest("[data-sh],[data-u]"),n=sheetNow();if(!b||!n)return;
+  if(b.dataset.u){const [i,j]=b.dataset.u.split("-"),c=b.parentElement;c.textContent=SH[n-1].g[i].r[j][1];c.tabIndex=-1;c.focus({preventScroll:true});const k=document.querySelectorAll("[data-u]").length;$("sn").textContent=k?k+" left to test.":"Finished. Cover them again tomorrow.";if(!k)mark();return}
+  if(b.dataset.sh==="cover"){cover=!cover;drawSheets(n);return}
+  window.print()});
+addEventListener("beforeprint",()=>{const n=sheetNow();if(n&&cover){cover=false;drawSheets(n)}});
 /* Glossary */
 function drawGlossary(){
   $("v-lessons").innerHTML='<div class="sheet"><a class="back" href="#lessons">All lessons</a><h1>Glossary</h1><label for="gq">Find a word or abbreviation</label><input id="gq" type="search" autocomplete="off" placeholder="RPO, firewall, risk…"><p id="gn" role="status"></p><dl id="gl"></dl></div>';listTerms("");
@@ -2339,11 +2584,11 @@ $("weeks").addEventListener("change",async e=>{
 
 function route(){
   let h=location.hash.slice(1)||"read";if(h==="lesson")h="lessons";
-  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons"}[a]||"read";
+  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons"}[a]||"read";
   for(const x of["read","lessons","quiz","mcq","path","sync"])$("v-"+x).hidden=x!==tab;
   document.querySelectorAll("#tabs a").forEach(l=>l.hash==="#"+tab?l.setAttribute("aria-current","page"):l.removeAttribute("aria-current"));
   if(tab==="read"){drawChips();drawFeed()}
-  if(tab==="lessons")a==="glossary"?drawGlossary():a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):drawLessons(a==="lesson"?+n:0);
+  if(tab==="lessons")a==="glossary"?drawGlossary():a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):drawLessons(a==="lesson"?+n:0);
   if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
   if(tab==="mcq"){if(mq?.c!=null)mq=null;drawMcq()}
   if(tab==="sync"){$("copied").textContent=$("merged").textContent="";$("code-out").hidden=true}
@@ -2412,7 +2657,7 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   on("posts",o=>{st=o;drawStreak();if(first&&scrollY<80&&!busy()&&!$("v-read").hidden)drawFeed();else posts.forEach(paintPost);first=false});
   on("days",o=>{days={};for(const k in o)days[k]=true;drawStreak()});
   on("asks",o=>{const ks=new Set([...Object.values(asks),...Object.values(o)].map(a=>a.on));asks=o;ks.forEach(thread)});
-  on("lessons",o=>{const same=JSON.stringify(o)===JSON.stringify(les);les=o;if(!same&&!$("v-lessons").hidden&&!location.hash.startsWith("#lesson-")&&!/^#(case|lab)/.test(location.hash)&&!["#glossary","#companies"].includes(location.hash))drawLessons(0)});
+  on("lessons",o=>{const same=JSON.stringify(o)===JSON.stringify(les);les=o;if(!same&&!$("v-lessons").hidden&&!location.hash.startsWith("#lesson-")&&!/^#(case|lab|sheet)/.test(location.hash)&&!["#glossary","#companies"].includes(location.hash))drawLessons(0)});
   on("labs",o=>{const same=JSON.stringify(o)===JSON.stringify(lb);lb=o;if(same||$("v-lessons").hidden)return;const n=lnow();if(n){document.querySelectorAll("[data-lab]").forEach(c=>{c.checked=!!((o[lid(n)]?.steps||0)>>c.dataset.lab&1)});labScore(n)}else if(location.hash==="#labs")drawLabs(0)});
   on("cases",o=>{const same=JSON.stringify(o)===JSON.stringify(cs);cs=o;if(!same&&!$("v-lessons").hidden&&!busy()&&location.hash.startsWith("#case"))drawCases(cnow())});
   on("written",o=>{const same=JSON.stringify(o)===JSON.stringify(wr);wr=o;if(same||$("v-quiz").hidden||busy())return;const h=location.hash;if(h==="#quiz"||h==="#write")route();else if(wnow()&&!$("wt")?.value)drawWrite(wnow())});
