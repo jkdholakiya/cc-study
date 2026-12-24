@@ -61,7 +61,7 @@ dl{margin:0}dt{font-weight:700;border-top:1px solid var(--line);padding-top:12px
 .ask .q{font-weight:700;margin:12px 0 4px}.ask .a{white-space:pre-wrap;border-left:2px solid var(--line);padding-left:12px;margin:4px 0 14px;overflow-wrap:anywhere}
 textarea{display:block;width:100%;min-height:76px;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;padding:12px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink);margin:8px 0 10px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
-.vis div{background:var(--soft);border-radius:6px;padding:14px 6px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}
+.vis div{background:var(--soft);border-radius:6px;padding:14px 2px;text-align:center;font-weight:700;font-size:clamp(11.5px,3.6vw,15px);line-height:1.3}
 .vis div small{display:block;font-weight:400;font-size:13px}.vis .h{background:var(--hot);color:#111}.vis .h small{color:#111}.vis .m small{color:var(--ink)}.vis .m{background:light-dark(#ffc3b2,#7d2d18)}
 .tip{background:var(--hot);color:#111;padding:14px 16px;border-radius:6px}
 .row{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--bg);margin-bottom:8px;padding:18px 16px;text-decoration:none;color:var(--ink)}
@@ -72,6 +72,7 @@ textarea{display:block;width:100%;min-height:76px;font:16px/1.5 "Instrument Sans
 .go{display:flex;gap:10px;margin-top:22px}.go button{flex:1}
 table{width:100%;border-collapse:collapse;margin:14px 0;font-size:16px}
 td,th{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px solid var(--line)}
+.td{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}.td span{flex:1}.td strong{display:block;line-height:1.35}.td small{display:block}.td .btn{flex:none;border:1px solid var(--line);border-radius:6px;font-weight:600;text-decoration:none;color:var(--ink)}.td .main{color:var(--bg)}.td em{font-style:normal;font-weight:700;color:var(--ok);flex:none}
 .hero{background:var(--hot);color:#111;padding:20px 16px}.hero p{font-weight:600;margin:6px 0 16px}
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 #grid i{aspect-ratio:1;border:2px solid #111;border-radius:3px}#grid i.on{background:#111}#grid b{font-size:13px;text-align:center}
@@ -101,7 +102,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <main id="v-mcq" hidden></main>
 <main id="v-path" hidden>
 <div class="hero"><h1>Your path to CC</h1><p id="count">50 sessions over 10 weeks</p><div id="grid" role="img" aria-label="Sessions done by week"></div></div>
-<div style="height:8px"></div><div id="weeks"></div><div id="tour"></div>
+<div style="height:8px"></div><div id="weeks"></div><div id="ready"></div><div id="tour"></div>
 <div class="card pad"><h2>The exam</h2>
 <table>
 <tr><th>Questions</th><td>100–125, adaptive</td></tr>
@@ -109,7 +110,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <tr><th>Pass mark</th><td>700 out of 1000</td></tr>
 <tr><th>Target window</th><td>8–19 March 2027</td></tr>
 </table>
-<p>Move on when you score 80% or more on the week's quiz. If you miss a week, push later dates back instead of skipping topics.</p>
+<p>Move on when you score 80% or more on the week's quiz. Finishing a lesson ticks its sessions for you. If you miss a week, push later dates back instead of skipping topics.</p>
 <p>Before you book, do <a href="#lesson-23">AI security</a>, the <a href="#quiz-27">other question styles</a> and <a href="#lesson-24">exam day</a>.</p>
 <small>Outline effective 1 September 2026; checked 23 December 2026. <a href="https://www.isc2.org/certifications/cc/cc-certification-exam-outline">Official outline</a></small></div>
 </main>
@@ -2326,9 +2327,9 @@ function drawChips(){$("chips").innerHTML=["For you","Real world","Basics","Logi
 function drawFeed(){
   let l=posts.filter(p=>topic==="For you"||(topic==="Saved"?st[p[0]]?.saved:p[1]===topic));
   if(topic==="For you")l=[...l.filter(p=>!st[p[0]]?.got),...l.filter(p=>st[p[0]]?.got)];
-  $("feed").innerHTML=l.map(p=>`<article class="card" id="${p[0]}"><div class="tag"><span>${p[1]}</span><i></i></div><h2>${p[2]}</h2>${p[3]}${p[4]?optHTML(p[4],p[0]):""}<div class="act"><button type="button" class="got" data-got="${p[0]}">${icon.got}<span>Got it</span></button><button type="button" data-save="${p[0]}">${icon.save}<span>Save</span></button>${askBtn(p[0])}</div>${askHTML(p[0])}</article>`).join("")+
+  $("feed").innerHTML=(topic==="For you"?'<div id="today"></div>':"")+l.map(p=>`<article class="card" id="${p[0]}"><div class="tag"><span>${p[1]}</span><i></i></div><h2>${p[2]}</h2>${p[3]}${p[4]?optHTML(p[4],p[0]):""}<div class="act"><button type="button" class="got" data-got="${p[0]}">${icon.got}<span>Got it</span></button><button type="button" data-save="${p[0]}">${icon.save}<span>Save</span></button>${askBtn(p[0])}</div>${askHTML(p[0])}</article>`).join("")+
   (l.length?`<div class="card pad"><h2>That's the end of the feed</h2><p>Go deeper with a lesson, or test yourself.</p><p><a class="main" href="#lessons">Open lessons</a></p></div>`:`<div class="card pad"><h2>Nothing saved yet</h2><p>Tap Save on any post to keep it here for revision.</p></div>`);
-  l.forEach(p=>paintPost(p));l.forEach(p=>thread(p[0]));
+  l.forEach(p=>paintPost(p));l.forEach(p=>thread(p[0]));drawToday();
 }
 function paintPost(p){
   const e=$(p[0]);if(!e)return;const s=st[p[0]]||{};
@@ -2654,12 +2655,46 @@ const tour=[
 ["9","SOAR","soar/",17,"Why does automatic response need an approval step and a rollback?","An automatic action can be wrong and could stop a real service. Approval keeps a person in control of serious actions, and rollback restores the service quickly."],
 ["10","Telecom and ISP","industries/#telecom",22,"Choose three items from the telecom list. For each one, name an attack and a control. Then explain one aloud, as if in an interview.","Example: SS7 signalling. Attack: messages that redirect SMS codes. Controls: a signalling firewall, monitoring, and login codes that don't use SMS. The telecom case book has more."]];
 $("tour").innerHTML='<details><summary><span><strong>Real product tour: NCYBRIX</strong><small>Optional, about 10 minutes a week</small></span><em>'+tour.length+' looks</em></summary><p>Do each look after that week\'s lessons. You practise reading a security company\'s website with exam knowledge, which also helps in interviews and tenders.</p><p><small>This is a company\'s sales site, not a course, and it isn\'t in the CC exam. In December 2026 it described its products as in pilot or in development, so treat what it says as claims to question. Listing it here isn\'t a recommendation to buy.</small></p>'+tour.map(([w,n,p,l,q,a])=>'<div class="tl"><h3>Week '+w+": "+n+'</h3><p><a href="https://ncybrix.com/'+p+'" target="_blank" rel="noopener">Open the page</a> · <a href="#lesson-'+l+'">Lesson '+l+"</a></p><p>"+q+'</p><details style="padding:0;margin:0"><summary style="min-height:48px"><strong>Show an answer</strong></summary><p>'+a+"</p></details></div>").join("")+"</details>";
+/* A session counts as done when it is ticked, or when its lesson is finished and it was never unticked. */
+const isDone=id=>{if(done[id]!==undefined)return done[id];const m=(links[id]||"").match(/^#lesson-(\d+)$/);if(m)return !!les["l"+m[1]]?.done;return id==="w1s2"&&!!les.l1?.done&&over(quizzes.find(z=>z.id===1))};
+const allS=weeks.flatMap((w,i)=>w[3].map((t,j)=>({id:"w"+(i+1)+"s"+(j+1),t,w:i+1,s:j+1})));
+const GOAL=10,todayN=()=>Object.values(mcq).filter(x=>x.seen&&x.at&&day(new Date(x.at))===now()).length;
+/* How each exam domain stands: practice questions tried, and how many were right the last time. */
+const domains=()=>DOM.map((name,i)=>{let n=0,ok=0;for(const k in bank)if(bank[k][4]===i&&mcq[k]?.seen){n++;if(mcq[k].last)ok++}return{name,i,n,p:n?Math.round(ok/n*100):0}});
+const ENOUGH=30;
+function drawToday(){
+  const e=$("today");if(!e)return;if(!ready){e.innerHTML="";return}
+  const s=allS.find(x=>!isDone(x.id)),n=allS.filter(x=>isDone(x.id)).length,q=todayN(),d=due().length,t=now();
+  const wk=weeks.filter(w=>w[0]<=t).length,start=new Date(weeks[0][0]+"T12:00"),gap=n-Math.max(0,wk-1)*5;
+  const plan=!s?"All 50 sessions are done.":!wk?"Your 10-week plan starts on "+start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+". You can start early.":gap<0?"The calendar is "+-gap+(gap===-1?" session":" sessions")+" ahead of you. That's fine: keep the order and move the exam date if you need to.":"You're on plan. "+n+" of 50 sessions done.";
+  const line=(a,b,c)=>'<div class="td"><span><strong>'+a+"</strong><small>"+b+"</small></span>"+c+"</div>";
+  e.innerHTML='<article class="card pad"><h2>Today</h2><p>'+plan+"</p>"+
+    (s?line(s.t,"Week "+s.w+", session "+s.s,'<a class="btn main" id="tgo" href="'+(links[s.id]||"#path")+'">Start</a>')+'<p style="margin:0 0 12px"><button type="button" data-tick="'+s.id+'">I\'ve done this session</button></p>':line("Book your exam","Check that you're ready first",'<a class="btn main" id="tgo" href="#ready">Check</a>'))+
+    line("Answer "+GOAL+" practice questions",q>=GOAL?q+" answered today":q+" of "+GOAL+" today",q>=GOAL?"<em>Done</em>":'<a class="btn" href="#mcq">Practise</a>')+
+    line("Review my mistakes",d?d+" ready to review":"None due today",d?'<a class="btn" href="#review">Review</a>':"<em>Done</em>")+
+    '<p style="margin-bottom:0"><a href="#ready">Am I ready for the exam?</a></p></article>';
+}
+$("feed").addEventListener("click",e=>{const b=e.target.closest("[data-tick]");if(!b||!db)return;const id=b.dataset.tick;done[id]=true;put("ticks/"+id,{done:true});mark();drawToday();$("tgo")?.focus({preventScroll:true})});
+/* Readiness */
+function drawReady(){
+  const v=$("ready");if(!v)return;if(!ready){v.innerHTML="";return}
+  const d=domains(),L=lessons.filter(l=>les["l"+l.id]?.done).length,mock=id=>{const z=quizzes.find(x=>x.id===id);return over(z)?Math.round(tally(z).ok/z.qs.length*100):null},m1=mock(23),m2=mock(24);
+  const known=d.filter(x=>x.n>=ENOUGH),weak=[...known].filter(x=>x.p<80).sort((a,b)=>a.p-b.p).slice(0,2),few=d.filter(x=>x.n<ENOUGH);
+  const checks=[["Lessons 1 to 18, 23 and 24 finished",lessons.filter(l=>(l.id<19||l.id>22)&&les["l"+l.id]?.done).length,20,""],["Topics at 80% or more",known.filter(x=>x.p>=80).length,5,""]],ok=checks.filter(c=>c[1]>=c[2]).length+(m1>=80)+(m2>=80);
+  const li=(t,s,y)=>'<div class="td"><span><strong>'+t+"</strong><small>"+s+"</small></span>"+(y?"<em>Done</em>":"")+"</div>";
+  v.innerHTML='<div class="card pad"><h2>Am I ready for the exam?</h2><p>'+(ok===4?"Yes, all four signs look good. Book the exam while it's fresh.":ok+" of 4 signs are ready.")+"</p>"+
+    checks.map(c=>li(c[0],c[1]+" of "+c[2],c[1]>=c[2])).join("")+[["Mock exam 1",m1],["Mock exam 2",m2]].map(([t,p])=>li(t+" at 80% or more",p===null?"Not finished yet":"Your score: "+p+"%",p>=80)).join("")+
+    '<h3 style="margin-top:22px">Your topics</h3><p><small>From MCQ practice, using your latest answer to each question. A topic needs '+ENOUGH+" questions before its score means much.</small></p>"+
+    d.map(x=>'<div class="dom"><b>'+x.name+"</b> · "+(x.n<ENOUGH?x.n+" of "+ENOUGH+" questions tried":x.p+"% right")+'<div class="bar"><i style="width:'+(x.n<ENOUGH?0:x.p)+'%"></i></div></div>').join("")+
+    (weak.length||few.length?"<p><b>"+(weak.length?"Work on these next:":"Practise these next:")+"</b></p><p>"+(weak.length?weak:few.slice(0,2)).map(x=>'<a class="main" style="margin:0 8px 8px 0" href="#mcq-'+(x.i+1)+'">'+x.name+"</a>").join("")+"</p>":"")+
+    "<small>These signs are a study guide, not an official rule or a promise that you'll pass.</small></div>";
+}
 function drawPath(){
   career.forEach((_,i)=>{const e=$("k"+(i+1));e.checked=!!done["k"+(i+1)];e.disabled=!ready});$("nk").textContent=career.filter((_,i)=>done["k"+(i+1)]).length+"/"+career.length;
-  let n=0,c="";for(let s=1;s<=5;s++)for(let w=1;w<=10;w++)c+=`<i class="${done["w"+w+"s"+s]?"on":""}"></i>`;
+  let n=0,c="";for(let s=1;s<=5;s++)for(let w=1;w<=10;w++)c+=`<i class="${isDone("w"+w+"s"+s)?"on":""}"></i>`;
   $("grid").innerHTML=c+weeks.map((_,i)=>`<b>${i+1}</b>`).join("");
-  weeks.forEach((_,i)=>{let k=0;for(let s=1;s<=5;s++){const id="w"+(i+1)+"s"+s;$(id).checked=!!done[id];$(id).disabled=!ready;if(done[id])k++}n+=k;$("n"+i).textContent=k+"/5"});
-  $("count").textContent=n?`${n} of 50 sessions done`:"50 sessions over 10 weeks";$("grid").setAttribute("aria-label",`${n} of 50 sessions done`);
+  weeks.forEach((_,i)=>{let k=0;for(let s=1;s<=5;s++){const id="w"+(i+1)+"s"+s;$(id).checked=isDone(id);$(id).disabled=!ready;if(isDone(id))k++}n+=k;$("n"+i).textContent=k+"/5"});
+  $("count").textContent=n?`${n} of 50 sessions done`:"50 sessions over 10 weeks";$("grid").setAttribute("aria-label",`${n} of 50 sessions done`);drawReady();
 }
 $("weeks").addEventListener("change",async e=>{
   const id=e.target.id,v=e.target.checked;if(!db)return;done[id]=v;drawPath();if(v)mark();
@@ -2668,15 +2703,16 @@ $("weeks").addEventListener("change",async e=>{
 
 function route(){
   let h=location.hash.slice(1)||"read";if(h==="lesson")h="lessons";
-  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",incident:"lessons"}[a]||"read";
+  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",incident:"lessons"}[a]||"read";
   for(const x of["read","lessons","quiz","mcq","path","sync"])$("v-"+x).hidden=x!==tab;
   document.querySelectorAll("#tabs a").forEach(l=>l.hash==="#"+tab?l.setAttribute("aria-current","page"):l.removeAttribute("aria-current"));
   if(tab==="read"){drawChips();drawFeed()}
   if(tab==="lessons")a==="glossary"?drawGlossary():a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):a==="incidents"||a==="incident"?drawIncs(a==="incident"):drawLessons(a==="lesson"?+n:0);
   if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
-  if(tab==="mcq"){if(mq?.c!=null)mq=null;drawMcq()}
+  if(tab==="mcq"){if(TOPICS[+n]&&+n){mt=+n;ml=0;mq=null}if(mq?.c!=null)mq=null;drawMcq()}
+  if(tab==="path")drawPath();
   if(tab==="sync"){$("copied").textContent=$("merged").textContent="";$("code-out").hidden=true}
-  hashNow=h;scrollTo(0,0);
+  hashNow=h;scrollTo(0,0);if(a==="ready")$("ready").scrollIntoView();
 }
 addEventListener("hashchange",route);
 document.addEventListener("input",e=>{if(e.target.matches("textarea"))draft[e.target.id]=e.target.value});
@@ -2793,7 +2829,7 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   if(!db){clearTimeout(timer);mcqReady();say(OFFLINE?"This browser is blocking saved data, so progress won't be kept. Try Chrome or Edge.":"Progress can't be saved in this view. Open the page while signed in to Claude.");return}
   const err=()=>{clearTimeout(timer);mcqReady();say("Couldn't load your progress. Close the page and open it again.")};
   const busy=()=>document.activeElement?.matches("textarea")||Object.values(draft).some(Boolean);
-  const on=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});raw[c]={...o};f(o)},err);
+  const on=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});raw[c]={...o};f(o);if(!$("v-read").hidden)drawToday();if(!$("v-path").hidden)drawPath()},err);
   on("ticks",o=>{clearTimeout(timer);done={};for(const k in o)done[k]=o[k].done===true;if(!ready){ready=true;say("")}drawPath()});
   let first=true;
   on("posts",o=>{st=o;drawStreak();if(first&&scrollY<80&&!busy()&&!$("v-read").hidden)drawFeed();else posts.forEach(paintPost);first=false});
