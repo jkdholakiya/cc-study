@@ -77,7 +77,8 @@ td,th{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px
 .pic text{fill:var(--ink);stroke:none;font:12px "Instrument Sans",system-ui,sans-serif}.pic .t{font-weight:700;display:inline}.pic text.q{fill:var(--mute)}.pic text.k{fill:#111}
 .pic rect,.pic circle,.pic polygon{fill:var(--soft);stroke:var(--ink)}.pic rect.m,.pic polygon.m{fill:light-dark(#ffd9cd,#5e2716)}.pic rect.h,.pic circle.h,.pic polygon.h{fill:var(--hot)}.pic rect.d{fill:none;stroke-dasharray:5 4}
 .pic line{stroke:var(--ink)}.pic line+polygon{fill:var(--ink);stroke:none}.pic line.o{stroke:var(--link);stroke-width:2.5}.pic line.o+polygon.o{fill:var(--link)}.pic line.d{stroke:var(--mute);stroke-dasharray:4 4}
-.ps details[open] em{visibility:hidden}.ps{border-top:1px solid var(--line);padding:20px 0 12px}.ps details{padding:0;margin:0}.ps summary{min-height:48px}.ps>a{display:inline-block;padding:10px 0}
+.ps details[open] em{visibility:hidden}.qp{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.qp h3{margin:0}.qp~.go{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);margin:0 -16px;padding:10px 16px}.qd{padding:0;margin:0 0 4px}.qd summary{min-height:48px;justify-content:flex-start;color:var(--link)}.qd summary em{display:none}
+.ps{border-top:1px solid var(--line);padding:20px 0 12px}.ps details{padding:0;margin:0}.ps summary{min-height:48px}.ps>a{display:inline-block;padding:10px 0}
 .hero{background:var(--hot);color:#111;padding:20px 16px}.hero p{font-weight:600;margin:6px 0 16px}
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 #grid i{aspect-ratio:1;border:2px solid #111;border-radius:3px}#grid i.on{background:#111}#grid b{font-size:13px;text-align:center}
@@ -2353,7 +2354,7 @@ $("feed").addEventListener("click",e=>{
 });
 
 /* Ask Claude threads */
-const context=k=>{const e=$("ask-"+k)?.closest("[id^=p],.sheet");if(!e)return"";const c=e.cloneNode(true);c.querySelectorAll(".ask,.act,.go,.back").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").slice(0,3000)};
+const context=k=>{const e=$("ask-"+k)?.closest("[id^=p],.sheet");if(!e)return"";const c=e.cloneNode(true);c.querySelectorAll(".ask,.act,.go,.back,.pic svg").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").slice(0,3000)};
 const tutor="You are a patient tutor for a complete beginner studying for the ISC2 Certified in Cybersecurity (CC) exam, outline effective 1 September 2026. Reply in plain text without markdown, in simple English, under 130 words. Use an everyday example. If you are not sure of something, say so.";
 function thread(k){
   const t=$("ask-"+k)?.querySelector(".thread");if(!t)return;t.textContent="";
@@ -2434,7 +2435,7 @@ function drawQuiz(n){
   const verdict=mock?(good?"That’s above your 80% target. Score 80% on both mocks, and on one from another source, before you book.":"Not at 80% yet. Start with your weakest domain below, then read why each answer was right.")+(skipped?" You ran out of time on "+skipped+(skipped===1?" question.":" questions."):""):good?"You’re ready to move on.":"Read the ones you missed, then practise just those.";
   const doms=mock?"<h2 style=\"margin-top:26px\">By domain</h2>"+DOM.map((d,k)=>{const a=z.qs.map((q,j)=>[q,j]).filter(([q])=>q[4]===k),ok=a.filter(([q,j])=>pick(n,j)===q[2]).length;return'<div class="dom"><b>'+d+"</b> · "+ok+" of "+a.length+'<div class="bar"><i style="width:'+ok/a.length*100+'%"></i></div></div>'}).join("")+"<small>This is a practice percentage. The real exam uses a scaled score out of 1000, so the two can’t be compared directly.</small>":"";
   const les1=lessonOf(z);
-  v.innerHTML=top(label(z),100)+"<h1>"+t.ok+" out of "+L+"</h1><p>"+verdict+"</p>"+doms+(miss.length?'<h2 style="margin-top:26px">Review these</h2>':"")+miss.map(q=>'<h3 style="margin-top:20px">'+q[0]+"</h3><p><b>"+(q[5]?q[1].join(" → "):q[1][q[2]])+".</b> "+q[3]+"</p>").join("")+'<div class="go" style="flex-wrap:wrap">'+(miss.length&&!mock?'<button type="button" class="main" data-redo="miss">Practise missed</button>':"")+'<button type="button" data-redo="all">Start over</button></div><p>'+(les1?'<a href="#lesson-'+les1+'">Read lesson '+les1+" again</a>":'<a href="#lessons">Back to the lessons</a>')+"</p></div>";
+  v.innerHTML=top(label(z),100)+"<h1>"+t.ok+" out of "+L+"</h1><p>"+verdict+"</p>"+doms+(miss.length?'<h2 style="margin-top:26px">Review these</h2>':"")+miss.map(q=>'<h3 style="margin-top:20px">'+q[0]+"</h3><p><b>"+(q[5]?q[1].join(" → "):q[1][q[2]])+".</b> "+q[3]+"</p>"+qpic("l"+z.id+"q"+(z.qs.indexOf(q)+1),1)).join("")+'<div class="go" style="flex-wrap:wrap">'+(miss.length&&!mock?'<button type="button" class="main" data-redo="miss">Practise missed</button>':"")+'<button type="button" data-redo="all">Start over</button></div><p>'+(les1?'<a href="#lesson-'+les1+'">Read lesson '+les1+" again</a>":'<a href="#lessons">Back to the lessons</a>')+"</p></div>";
 }
 /* Order questions: items are stored in the right order and shown mixed. choice 0 = right, 1 = wrong. */
 let seq=[];
@@ -2448,9 +2449,9 @@ function paintOrder(q,c){
 }
 function paintQ(z,i){
   const v=$("v-quiz"),q=z.qs[i],c=pick(z.id,i);
-  if(q[5]){paintOrder(q,c);v.querySelector("[data-next]").hidden=c===null;return}
+  const pk="l"+z.id+"q"+(i+1);if(q[5]){paintOrder(q,c);if(c!==null)showPic(v,pk);v.querySelector("[data-next]").hidden=c===null;return}
   if(z.cat==="mock")v.querySelectorAll(".opts button").forEach((b,j)=>{b.className=j===c?"chosen":"";b.setAttribute("aria-pressed",j===c)});
-  else paint(v,c,q[2],q[3],q[1]);
+  else{paint(v,c,q[2],q[3],q[1]);if(c!==null)showPic(v,pk)}
   v.querySelector("[data-next]").hidden=c===null;
 }
 /* My mistakes: a missed question returns until it's answered right twice, two days apart. */
@@ -2472,13 +2473,17 @@ $("v-quiz").addEventListener("click",e=>{
   if(r==="go")rv={l:due().slice(0,20),i:0,ok:0};else if(r==="next")rv.i++;else if(r==="end")rv=null;
   if(r){drawReview();scrollTo(0,0);return}
   if(b.dataset.o&&rv){const k=rv.l[rv.i],{q}=find(k),o=+b.dataset.o,ok=o===q[2];if(ok)rv.ok++;
-    paint($("v-quiz"),o,q[2],q[3],q[1]);explain($("v-quiz"),q);$("v-quiz").querySelector("[data-r=next]").hidden=false;mark();
+    paint($("v-quiz"),o,q[2],q[3],q[1]);explain($("v-quiz"),q);showPic($("v-quiz"),rv.l[rv.i]);$("v-quiz").querySelector("[data-r=next]").hidden=false;mark();
     miss(k,ok?{hits:misses[k].hits+1,due:Date.now()+2*DAY}:{hits:0,due:Date.now()})}
 });
 /* MCQ practice: endless random questions. Unseen ones come first, then those seen least. */
 const TOPICS=["All topics","Principles","Governance","Identity","Networks and cloud","Operations"],QD={1:0,2:0,3:0,4:0,5:0,6:1,7:1,8:1,9:1,11:2,12:2,13:3,14:3,15:3,16:3,18:4,19:4,20:4,21:4};
 const LEVELS=["Any level","Easy","Medium","Hard"];
 let mt=0,ml=0,mq=null,recent=[],mready=false,run1={n:0,ok:0};
+/* Which picture explains which question. Shown only after the answer; questions without a truly matching picture have none. */
+const PQ={};`1-1:a1 a2 a34 a37 a38 a39 a40 a65 a95 a111 a150 a169 a170 a177 a178 e147 e149 l1q1 l1q2 l5q1 l10q1 l23q22 l23q24 l24q3|1-3:a6 a33 a42 a43 a69 a88 a106 a128 c96 c97 c100 c125 c141 c145 c157 c163 l1q4 l1q7 l5q5 l23q3 l23q10 l24q15 l27q5|1-4:a4 a5 a41 a57 a68 a97 a172 a179 a205 c37 c44 c59 c98 d185 l1q3 l10q2 l23q27 l24q40 l24q50|2-1:a10 a11 a45 a46 a63 a121 a125 a130 a174 l2q1 l5q4 l23q6 l24q1|2-2:a15 a44 a71 a72 a73 a98 a124 a198 l2q4 l27q2|2-4:a14 a35 a47 a48 a60 a74 a77 a103 a168 a173 a185 a186 a187 l2q2 l2q3 l2q6 l5q2 l5q6 l10q3 l23q41 l24q41|3-5:a23 a24 a25 a54 a55 a59 a83 a84 a117 a120 a175 l3q1 l3q2 l3q3 l3q5 l5q3 l10q4 l24q7 l24q11|4-2:a20 a49 a50 a51 a79 a80 a127 a141 a158 a182 c38 c39 c156 l4q1 l4q2 l4q7 l23q4 l23q8|4-3:a18 a22 a52 a53 a81 a94 a107 a167 a183 c41 c70 l4q3 l10q5 l24q36|5-3:b3 b44 b111 b130 b133 l6q1 l23q25 l24q10|5-4:b13 b50 b117 l6q4 l23q50 l24q6|6-2:b5 b6 b68 b76 b108 b150 b151 l7q1 l10q7 l23q30 l27q4|6-3:b8 b30 b47 b70 b135 b153 l7q2 l24q25|6-4:b9 b37 b45 b92 l7q3 l23q23|7-3:a159 b15 b18 b31 b32 b43 b55 b56 b125 b145 l8q1 l8q3 l23q15 l23q19 l24q28 l24q34|8-2:b22 b23 b59 b139 b161 l9q1 l9q5 l23q39|8-4:b24 b61 l9q4 l24q12|9-1:b25 c1 c2 c3 c32 c33 c58 c81 c124 c133 l11q2 l23q42 l23q47 l24q27 l27q10|9-2:c4 c11 c45 c57 c87 c119 c142 l11q1 l17q1 l23q26 l24q5|9-4:b79 c6 c7 c42 c49 c80 c134 c139 c173 l11q3 l17q2 l23q16 l24q37 l26q7|10-1:c9 c10 c12 c34 c35 c52 c53 c54 c55 c78 c88 c147 c148 c149 l12q1 l12q2 l12q3 l12q4 l23q28 l23q46 l24q48|10-4:c13 c14 c65 c66 c84 c107 c158 l12q5 l23q11 l24q22|10-5:c25 l8q2 l17q7 l24q21|11-1:d1 d36 d57 d58 d157 d158 l13q1 l17q4 l23q1 l24q24 l27q3|11-3:d10 d105 l13q4 l23q20|12-1:d8 d13 d35 d50 d88 l14q1|12-2:a21 d14 d54 l14q2 l23q43|12-3:d9 d24 d43 d85 d102 d123 l14q3 l24q20|13-1:d5 d41 d92 d96 d104 d152 d179 d189 e44 l15q4 l23q45|13-2:d15 d20 d23 d48 d69 d76 d83 d91 d94 d97 d135 d144 d173 d180 d190 l15q2 l15q3 l17q6 l23q9 l24q44 l24q49|13-3:a64 a201 c27 d22 d52 d101 l15q5|13-4:d21 d56 d100 d186 l15q1 l17q10|14-2:d30 d45 d46 d78 l16q1 l23q29 l24q13|14-4:d28 d29 d77 d79 d89 d131 d181 d182 l16q2 l17q8 l23q7 l24q2|15-1:d74 e1 e35 e36 e54 l22q1 l24q38|15-4:e3 e45 e48 e50 e129 e130 l18q1 l18q2 l23q31|15-5:a66 a67 a171 e2 e75 e102 e150 e161 l1q5 l18q3 l22q3 l24q26 l24q31 l24q43|16-1:e9 e10 l19q1 l22q5|16-2:e15 e16 e91 e126 l19q2 l23q40 l24q33|16-4:e43 e124 e125 l19q3 l24q23|17-1:e17 e18 e19 e63 e64 e65 e80 e118 e140 e141 l20q1 l22q7 l23q21 l27q1|17-4:e21 e68 e85 e119 e144 e157 l20q2 l22q8 l23q32 l27q8|18-2:e23 e47 e86 l21q1 l24q42|21-3:a99 a152 a161 a197 a199 b110 l25q6|21-5:l25q8|23-2:l26q1|23-5:l21q5`.split("|").forEach(l=>{const [p,k]=l.split(":");k.split(" ").forEach(x=>PQ[x]=p)});
+const qpic=(k,fold)=>{const p=PIC[PQ[k]];if(!p)return"";const n=p[0].split("-")[0],b=picHTML(p,1)+'<p><a href="#lesson-'+n+'">Lesson '+n+"</a></p>";return fold?'<details class="qd"><summary><strong>See the picture</strong><em>Show</em></summary>'+b+"</details>":'<div class="qp"><h3>'+p[1]+"</h3>"+b+"</div>"};
+const showPic=(box,k)=>{box.querySelector(".qp")?.remove();(box.querySelector(".also")||box.querySelector(".why")).insertAdjacentHTML("afterend",qpic(k))};
 const explain=(box,q)=>{if(q[7])box.querySelector(".why").insertAdjacentHTML("afterend",'<div class="also"><h3>Why not the others?</h3><ul>'+q[1].map((o,j)=>j===q[2]?"":"<li><b>"+o+":</b> "+q[7][j]+"</li>").join("")+"</ul></div>")};
 /* Quiz questions join the mix only once that quiz is finished, so its first score stays honest. */
 const pool=()=>{const l=Object.keys(bank).map(k=>[k,bank[k][4],bank[k][8]]);quizzes.filter(over).forEach(z=>z.qs.forEach((q,i)=>{if(!q[5])l.push(["l"+z.id+"q"+(i+1),q[4]??QD[z.id]??-1])}));return l};
@@ -2497,7 +2502,7 @@ function drawMcq(){
 }
 function paintMcq(){
   const v=$("v-mcq"),{q}=find(mq.k);paint(v,mq.c,q[2],q[3],q[1]);if(mq.c<0)v.querySelector(".why").textContent="The answer is "+q[1][q[2]]+". "+q[3];
-  explain(v,q);v.querySelector("[data-m=show]").hidden=true;v.querySelector("[data-m=next]").hidden=false;v.querySelector(".act").hidden=false;
+  explain(v,q);showPic(v,mq.k);v.querySelector("[data-m=show]").hidden=true;v.querySelector("[data-m=next]").hidden=false;v.querySelector(".act").hidden=false;
 }
 function scoreMcq(){
   const e=$("mscore");if(!e)return;const all=Object.keys(bank),tried=all.filter(k=>mcq[k]).length,sum=(names,at)=>names.slice(1).map((n,i)=>{let s=0,o=0;all.forEach(k=>{if(bank[k][at]===i&&mcq[k]){s+=mcq[k].seen||0;o+=mcq[k].ok||0}});return'<div class="dom"><b>'+n+"</b> · "+(s?Math.round(o/s*100)+"% right":"not tried yet")+'<div class="bar"><i style="width:'+(s?o/s*100:0)+'%"></i></div></div>'}).join(""),n=due().length;
