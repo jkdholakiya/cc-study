@@ -1993,7 +1993,7 @@ Public, private, community, hybrid|Anyone; one organisation; shared need; a mix.
 Always yours|Your data, who has access, your devices, and the accountability.
 Always the provider's|Buildings, hardware, physical network.
 SLA|The provider's promises, such as uptime.
-# Operations and Incident Response|About 17% of the exam. Lessons 15 to 18.
+# Security Operations and Incident Response|About 17% of the exam. Lessons 15 to 18.
 ## Data
 Life of data|Create, store, use, share, archive, destroy.
 Three states|At rest: disk encryption. In transit: TLS or VPN. In use: limit access.
@@ -2306,12 +2306,29 @@ const written=`0|Explain|Explain confidentiality, integrity and availability to 
 4|Scenario|Ransomware appears on one PC in Accounts. What do you do first, and what should you not do?|Disconnect the PC from the network;;Don't switch it off or wipe it without advice;;Tell the incident team straight away;;Check if other PCs and the backups are affected;;Don't pay, or contact the attacker, on your own|I would disconnect the PC from the network at once, by cable and Wi-Fi, so that the malware can't spread. I would leave it switched on, unless the plan says something else, because its memory may hold evidence. I would tell the incident team, and we would check other PCs and protect the backups. I would not wipe it or pay by myself.|Restoring from backup straight away. First you must know that the attacker is gone and that the backup is clean.|17
 4|Explain|What is the difference between a vulnerability scan and a penetration test?|A scan is mostly automatic, and lists known weaknesses;;A penetration test is done by people who try to use weaknesses;;A test needs written permission and a clear scope;;They are used together|A vulnerability scan is mostly automatic. It lists known weaknesses, such as missing patches, and can run every week. In a penetration test, skilled people try to use weaknesses to get in, which shows the real effect. It needs written permission and agreed limits. A company normally scans often and tests less often.|Forgetting permission. Testing a system without written permission can be a crime.|18
 4|Scenario|An engineer wants to change a firewall rule on a live network tonight "because it's quick." Which questions do you ask before you agree?|Why is it needed, and what is the risk?;;Who has approved it?;;Has it been tested?;;How do we go back if it fails?;;Who will be told, and when will it be done and recorded?|I would ask why the change is needed and what could stop working. I would check who approved it, and whether it was tested. I would ask how we return to the old rule if something breaks, and who should be told. After the change, we test the service and record what was done. If it is a real emergency, we use the emergency change process.|Agreeing because the change is small. Small changes that weren't checked cause many outages.|17`.split("\n").map(x=>{const p=x.split("|");return{d:+p[0],kind:p[1],q:p[2],pts:p[3].split(";;"),a:p[4],m:p[5],l:+p[6]}});
-let lb={},cs={},wr={},db=null,ask=null,ready=false,done={},ans={},st={},days={},asks={},les={},mocks={},misses={},mcq={},topic="For you",qi={},step={},hashNow="",draft={};
+let lb={},cs={},wr={},db=null,ask=null,ready=false,done={},ans={},st={},days={},asks={},les={},mocks={},misses={},mcq={},topic="For you",qi={},step={},hashNow="",draft={},hi={},tm={},shown={};
 const pad=n=>String(n).padStart(2,"0"),day=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),now=()=>day(new Date());
 const say=t=>{$("save").textContent=t;$("save").hidden=!t};
 const failed="Couldn't save that. Check your connection and try again.";
 const put=async(p,v)=>{if(!db)return;try{await db.doc(p).set({...v,at:Date.now()});say("")}catch{say(failed)}};
 const icon={got:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 6"/></svg>',save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-5-6 5z"/></svg>',ask:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>'};
+
+/* Answer history: the last 5 answers to each question, for finding weak topics. Each is minute(base 36).choice.right.place, where place is m = MCQ, q = quiz, x = mock, r = review and choice "-" = asked to see the answer. Kept apart from older data, which older copies of this page would trim. */
+const early=[];
+function rec(k,c,ok,s){
+  if(!db)return;if(!raw.hist){early.push([k,c,ok,s]);return}
+  hi[k]={h:[...(hi[k]?.h||"").split(" ").filter(Boolean).slice(-4),[Math.floor(Date.now()/6e4).toString(36),c<0?"-":c,ok?1:0,s].join(".")].join(" ")};put("hist/"+k,hi[k]);
+}
+/* Study time: seconds a day, one entry per device so that two devices never overwrite each other. Stops after 3 minutes without a touch. */
+let secs=0,active=Date.now(),dev="";
+try{dev=localStorage.getItem("cc-device")||""}catch{}
+if(!/^[a-z0-9]{6}$/.test(dev)){dev=Math.random().toString(36).slice(2,8).padEnd(6,"0");try{localStorage.setItem("cc-device",dev)}catch{}}
+function saveTime(min){
+  if(secs<min||!db||!raw.time)return;const k=now()+"-"+dev;tm[k]={s:Math.min((tm[k]?.s||0)+secs,86400)};secs=0;put("time/"+k,tm[k]);
+}
+["pointerdown","keydown","scroll"].forEach(x=>addEventListener(x,()=>{active=Date.now()},{passive:true}));
+setInterval(()=>{if(!document.hidden&&Date.now()-active<18e4){secs+=10;saveTime(300)}},10000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveTime(30);else active=Date.now()});
 
 function mark(){const t=now();if(!days[t]){days[t]=true;put("days/"+t,{active:true})}drawStreak()}
 function drawStreak(){
@@ -2322,9 +2339,11 @@ function drawStreak(){
 }
 
 /* Read */
-const optHTML=(o,k)=>`<div class="opts" data-k="${k}">${o.map((x,j)=>`<button type="button" data-o="${j}">${x}</button>`).join("")}</div><p class="why" role="status"></p>`;
+/* Choices are shown in a random order p, but data-o and all saved answers keep the original number. */
+const order=(store,k,n)=>store[k]??=[...Array(n).keys()].map(j=>[Math.random(),j]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const optHTML=(o,k,p)=>`<div class="opts" data-k="${k}">${(p||o.map((_,j)=>j)).map(j=>`<button type="button" data-o="${j}">${o[j]}</button>`).join("")}</div><p class="why" role="status"></p>`;
 function paint(box,c,right,why,opts){
-  box.querySelectorAll(".opts button").forEach((b,j)=>{b.disabled=c!=null;b.className=c==null?"":j===right?"right":j===c?"wrong":""});
+  box.querySelectorAll(".opts button").forEach(b=>{const j=+b.dataset.o;b.disabled=c!=null;b.className=c==null?"":j===right?"right":j===c?"wrong":""});
   box.querySelector(".why").textContent=c==null?"":(c===right?"Correct. ":"Not quite. The answer is "+opts[right]+". ")+why;
 }
 const askHTML=k=>`<div class="ask" id="ask-${k}" hidden><div class="thread"></div><label for="in-${k}">${OFFLINE?"Your note, or a question for later":"Ask Claude about this"}</label><textarea id="in-${k}" placeholder="${OFFLINE?"In my own words…":"Explain it with another example"}"></textarea><button type="button" class="main" data-send="${k}">${OFFLINE?"Save note":"Ask"}</button> <small role="status"></small></div>`;
@@ -2407,7 +2426,7 @@ $("v-lessons").addEventListener("input",e=>{
 });
 
 /* Quiz. Mock exams give no feedback until the end, are timed, and keep each attempt under its own run number. */
-const LIMIT=60*60000,DOM=["Security Principles","Security Governance","Identity and Access Management","Networking and Cloud Security","Operations and Incident Response"];
+const LIMIT=60*60000,DOM=["Security Principles","Security Governance","Identity and Access Management","Networking and Cloud Security","Security Operations and Incident Response"];
 const run=n=>mocks["m"+n]?.run||0,left=n=>(mocks["m"+n]?.start||0)+LIMIT-Date.now();
 const aid=(n,i)=>"l"+n+(run(n)?"r"+run(n):"")+"q"+(i+1),pick=(n,i)=>{const c=ans[aid(n,i)]?.choice;return Number.isInteger(c)?c:null};
 const tally=z=>{let n=0,ok=0;z.qs.forEach((q,i)=>{const c=pick(z.id,i);if(c!==null){n++;if(c===q[2])ok++}});return{n,ok}};
@@ -2426,7 +2445,7 @@ function drawQuiz(n){
   if(mock&&left(n)<=0)qi[n]=L+1;
   if(qi[n]===L&&!z.w)qi[n]=L+1;
   const i=qi[n];
-  if(i<L){const q=z.qs[i];v.innerHTML=top("Question "+(i+1)+" of "+L,(i+1)/(L+(z.w?1:0))*100)+"<h2>"+q[0]+"</h2>"+(q[6]||"")+(q[5]?orderHTML(q):optHTML(q[1],"quiz"))+'<div class="go"><button type="button" class="main" data-next>'+(i===L-1&&!z.w?"See my score":"Next")+"</button></div></div>";
+  if(i<L){const q=z.qs[i];v.innerHTML=top("Question "+(i+1)+" of "+L,(i+1)/(L+(z.w?1:0))*100)+"<h2>"+q[0]+"</h2>"+(q[6]||"")+(q[5]?orderHTML(q):optHTML(q[1],"quiz",order(shown,aid(n,i),q[1].length)))+'<div class="go"><button type="button" class="main" data-next>'+(i===L-1&&!z.w?"See my score":"Next")+"</button></div></div>";
     paintQ(z,i);return}
   const wid="l"+n+"q8";
   if(i===L){v.innerHTML=top("In your own words",100)+"<h2>"+z.w+'</h2><textarea id="'+wid+'" aria-label="Your answer" style="min-height:130px"></textarea><button type="button" class="main" data-check>Check my answer</button><p id="fb" style="white-space:pre-wrap" role="status"></p><div class="go"><button type="button" data-next>See my score</button></div></div>';
@@ -2450,7 +2469,7 @@ function paintOrder(q,c){
 function paintQ(z,i){
   const v=$("v-quiz"),q=z.qs[i],c=pick(z.id,i);
   const pk="l"+z.id+"q"+(i+1);if(q[5]){paintOrder(q,c);if(c!==null)showPic(v,pk);v.querySelector("[data-next]").hidden=c===null;return}
-  if(z.cat==="mock")v.querySelectorAll(".opts button").forEach((b,j)=>{b.className=j===c?"chosen":"";b.setAttribute("aria-pressed",j===c)});
+  if(z.cat==="mock")v.querySelectorAll(".opts button").forEach(b=>{const j=+b.dataset.o;b.className=j===c?"chosen":"";b.setAttribute("aria-pressed",j===c)});
   else{paint(v,c,q[2],q[3],q[1]);if(c!==null)showPic(v,pk)}
   v.querySelector("[data-next]").hidden=c===null;
 }
@@ -2466,7 +2485,7 @@ function drawReview(){
   if(!rv){const n=due().length,w=waiting();v.innerHTML=head+"<h1>My mistakes</h1><p>"+(n?n+(n===1?" question is":" questions are")+" ready to review.":w?"Nothing to review today.":"No mistakes waiting. Questions you get wrong in any quiz will appear here.")+(w?" "+w+" more will come back within two days.":"")+"</p><p>Answer a question right twice, two days apart, and it leaves the list.</p>"+(n?'<button type="button" class="main" data-r="go">Start review</button>':"")+"</div>";return}
   if(rv.i>=rv.l.length){v.innerHTML=head+"<h1>"+rv.ok+" out of "+rv.l.length+"</h1><p>"+(rv.ok===rv.l.length?"All right this time. You'll see any that need a second check in two days.":"The ones you missed stay on your list.")+'</p><button type="button" class="main" data-r="end">Done</button></div>';return}
   const {z,q}=find(rv.l[rv.i]);
-  v.innerHTML=head+"<small>"+(rv.i+1)+" of "+rv.l.length+" · "+label(z)+'</small><div class="bar"><i style="width:'+(rv.i+1)/rv.l.length*100+'%"></i></div><h2>'+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"rev")+'<div class="go"><button type="button" class="main" data-r="next" hidden>Next</button></div></div>';
+  v.innerHTML=head+"<small>"+(rv.i+1)+" of "+rv.l.length+" · "+label(z)+'</small><div class="bar"><i style="width:'+(rv.i+1)/rv.l.length*100+'%"></i></div><h2>'+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"rev",order(rv.p??={},rv.i,q[1].length))+'<div class="go"><button type="button" class="main" data-r="next" hidden>Next</button></div></div>';
 }
 $("v-quiz").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||location.hash!=="#review")return;const r=b.dataset.r;
@@ -2474,6 +2493,7 @@ $("v-quiz").addEventListener("click",e=>{
   if(r){drawReview();scrollTo(0,0);return}
   if(b.dataset.o&&rv){const k=rv.l[rv.i],{q}=find(k),o=+b.dataset.o,ok=o===q[2];if(ok)rv.ok++;
     paint($("v-quiz"),o,q[2],q[3],q[1]);explain($("v-quiz"),q);showPic($("v-quiz"),rv.l[rv.i]);$("v-quiz").querySelector("[data-r=next]").hidden=false;mark();
+    rec(k,o,ok,"r");
     miss(k,ok?{hits:misses[k].hits+1,due:Date.now()+2*DAY}:{hits:0,due:Date.now()})}
 });
 /* MCQ practice: endless random questions. Unseen ones come first, then those seen least. */
@@ -2496,7 +2516,7 @@ function drawMcq(){
   const v=$("v-mcq");if(!mready){v.innerHTML='<div class="pad"><h1>MCQ practice</h1><p>Loading your progress…</p></div>';return}
   if(!mq||!find(mq.k))nextMcq();
   const q=find(mq.k).q,d=pool().find(([k])=>k===mq.k)?.[1]??-1,key="mcq-"+mq.k;
-  v.innerHTML='<div class="chips" role="group" aria-label="Topics">'+TOPICS.map((t,i)=>'<button type="button" data-t="'+i+'" aria-pressed="'+(i===mt)+'">'+t+"</button>").join("")+'</div><div class="sheet" style="min-height:0"><div class="lv" role="group" aria-label="Level">'+LEVELS.map((t,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===ml)+'">'+t+"</button>").join("")+"</div><small>"+(d<0?"Mixed review":DOM[d])+(q[8]==null?"":" · "+LEVELS[q[8]+1])+"</small><h2 style=\"margin-top:8px\">"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"mcq")+'<div class="go"><button type="button" data-m="show">Show me the answer</button><button type="button" class="main" data-m="next" hidden>Next question</button></div><div class="act" style="margin-top:20px" hidden>'+askBtn(key)+"</div>"+askHTML(key)+'</div><div class="card pad" id="mscore" style="margin-top:8px"></div>';
+  v.innerHTML='<div class="chips" role="group" aria-label="Topics">'+TOPICS.map((t,i)=>'<button type="button" data-t="'+i+'" aria-pressed="'+(i===mt)+'">'+t+"</button>").join("")+'</div><div class="sheet" style="min-height:0"><div class="lv" role="group" aria-label="Level">'+LEVELS.map((t,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===ml)+'">'+t+"</button>").join("")+"</div><small>"+(d<0?"Mixed review":DOM[d])+(q[8]==null?"":" · "+LEVELS[q[8]+1])+"</small><h2 style=\"margin-top:8px\">"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"mcq",order(mq,"p",q[1].length))+'<div class="go"><button type="button" data-m="show">Show me the answer</button><button type="button" class="main" data-m="next" hidden>Next question</button></div><div class="act" style="margin-top:20px" hidden>'+askBtn(key)+"</div>"+askHTML(key)+'</div><div class="card pad" id="mscore" style="margin-top:8px"></div>';
   const tabs=v.querySelector(".chips"),on=v.querySelector("[aria-pressed=true]");tabs.scrollLeft=on.offsetLeft-16;
   thread(key);if(mq.c!==null)paintMcq();scoreMcq();
 }
@@ -2515,7 +2535,7 @@ $("v-mcq").addEventListener("click",e=>{
   if(d.m==="next"){delete draft["in-mcq-"+mq.k];nextMcq();drawMcq();scrollTo(0,0);return}
   if((d.o||d.m==="show")&&mq.c===null){
     const k=mq.k,{q}=find(k),o=d.o?+d.o:-1,ok=o===q[2],p=mcq[k]||{};mq.c=o;run1.n++;if(ok)run1.ok++;
-    mcq[k]={seen:Math.min((p.seen||0)+1,99),ok:Math.min((p.ok||0)+(ok?1:0),99),last:ok};put("mcq/"+k,mcq[k]);mark();if(!ok)miss(k,{hits:0,due:Date.now()});
+    mcq[k]={seen:Math.min((p.seen||0)+1,99),ok:Math.min((p.ok||0)+(ok?1:0),99),last:ok};put("mcq/"+k,mcq[k]);rec(k,o,ok,"m");mark();if(!ok)miss(k,{hits:0,due:Date.now()});
     paintMcq();scoreMcq()}
 });
 const mcqReady=()=>{if(mready)return;mready=true;if(!$("v-mcq").hidden)drawMcq()};
@@ -2960,11 +2980,12 @@ $("v-quiz").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const n=+location.hash.split("-")[1],z=quizzes.find(x=>x.id===n);if(!z)return;
   if(b.dataset.step){seq.push(+b.dataset.step);paintOrder(z.qs[qi[n]],null);return}
   if("undo" in b.dataset){seq.pop();paintOrder(z.qs[qi[n]],null);return}
-  if("order" in b.dataset){const i=qi[n],k=aid(n,i),c=seq.every((x,j)=>x===j)?0:1;ans[k]={choice:c,correct:c===0};paintQ(z,i);mark();put("answers/"+k,ans[k]);return}
-  if(b.dataset.o){const i=qi[n],o=+b.dataset.o,k=aid(n,i);ans[k]={choice:o,correct:o===z.qs[i][2]};paintQ(z,i);mark();put("answers/"+k,ans[k]);if(o!==z.qs[i][2])miss("l"+n+"q"+(i+1),{hits:0,due:Date.now()});return}
+  if("order" in b.dataset){const i=qi[n],k=aid(n,i),c=seq.every((x,j)=>x===j)?0:1;ans[k]={choice:c,correct:c===0};paintQ(z,i);mark();put("answers/"+k,ans[k]);rec("l"+n+"q"+(i+1),c,c===0,"q");return}
+  if(b.dataset.o){const i=qi[n],o=+b.dataset.o,k=aid(n,i);ans[k]={choice:o,correct:o===z.qs[i][2]};paintQ(z,i);mark();put("answers/"+k,ans[k]);rec("l"+n+"q"+(i+1),o,o===z.qs[i][2],z.cat==="mock"?"x":"q");if(o!==z.qs[i][2])miss("l"+n+"q"+(i+1),{hits:0,due:Date.now()});return}
   if("start" in b.dataset){if(db&&!raw.mocks)return;mocks["m"+n]={start:Date.now(),run:run(n)+1};put("mocks/m"+n,mocks["m"+n]);qi[n]=0;mark();drawQuiz(n);scrollTo(0,0);return}
   if("next" in b.dataset){let j=qi[n]+1;while(j<z.qs.length&&pick(n,j)!==null)j++;qi[n]=j;drawQuiz(n);scrollTo(0,0);return}
   if(b.dataset.redo){
+    shown={};
     if(z.cat==="mock"){mocks["m"+n]={start:0,run:run(n)};put("mocks/m"+n,mocks["m"+n]);qi[n]=null;drawQuiz(n);scrollTo(0,0);return}
     const all=b.dataset.redo==="all",ids=z.qs.map((q,i)=>i).filter(i=>pick(n,i)!==null&&(all||pick(n,i)!==z.qs[i][2])).map(i=>aid(n,i));
     ids.forEach(k=>{ans[k]={choice:null};put("answers/"+k,ans[k])});qi[n]=null;drawQuiz(n);scrollTo(0,0);return}
@@ -3058,7 +3079,7 @@ addEventListener("hashchange",route);
 document.addEventListener("input",e=>{if(e.target.matches("textarea"))draft[e.target.id]=e.target.value});
 /* Sync: a text code carries progress between the online and offline versions. Newest change wins. */
 const raw={},int=x=>Number.isInteger(x)&&x>=0&&x<100,str=x=>typeof x==="string"&&x.length<20000;
-const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},written:{text:str,shown:x=>x===!!x,pts:int},cases:{pick:int},labs:{steps:x=>Number.isInteger(x)&&x>=0&&x<4096},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
+const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},written:{text:str,shown:x=>x===!!x,pts:int},cases:{pick:int},labs:{steps:x=>Number.isInteger(x)&&x>=0&&x<4096},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},hist:{h:x=>/^([0-9a-z]{1,9}\.[-\d]\.[01]\.[a-z]( |$)){1,5}$/.test(x)},time:{s:x=>Number.isInteger(x)&&x>=0&&x<=86400},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
 const pack=o=>{let s="";for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return"CC1:"+btoa(s)};
 const unpack=t=>{t=(t.replace(/\s+/g,"").match(/CC1:[\w+/]+=*/)||[])[0];if(!t)throw 0;return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))};
 /* Automatic sync for the GitHub page: progress.json in the owner's private repo. Needs https, so the offline file doesn't use it. */
@@ -3180,6 +3201,8 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   on("cases",o=>{const same=JSON.stringify(o)===JSON.stringify(cs);cs=o;if(!same&&!$("v-lessons").hidden&&!busy()&&location.hash.startsWith("#case"))drawCases(cnow())});
   on("written",o=>{const same=JSON.stringify(o)===JSON.stringify(wr);wr=o;if(same||$("v-quiz").hidden||busy())return;const h=location.hash;if(h==="#quiz"||h==="#write")route();else if(wnow()&&!$("wt")?.value)drawWrite(wnow())});
   on("mcq",o=>{mcq=o;mcqReady();scoreMcq()});
+  on("hist",o=>{hi=o;early.splice(0).forEach(a=>rec(...a))});
+  on("time",o=>{tm=o});
   on("misses",o=>{const n=due().length;misses=o;if(due().length!==n&&!$("v-quiz").hidden&&!busy()&&(location.hash==="#quiz"||location.hash==="#review"&&!rv))quizView()});
   on("mocks",o=>{const s=x=>Object.keys(x).sort().map(k=>k+x[k].start+"/"+x[k].run).join(),same=s(o)===s(mocks);mocks=o;if(same||$("v-quiz").hidden||busy())return;const n=+location.hash.split("-")[1]||0;if(n)qi[n]=null;quizView()});
   on("answers",o=>{
