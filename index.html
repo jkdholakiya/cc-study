@@ -36,7 +36,7 @@ a.main{display:inline-block;padding:13px 18px;border-radius:6px;text-decoration:
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .calc{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px 12px;align-items:center;margin:14px 0}.calc input{width:100%;min-height:46px;font:600 16px "Instrument Sans",system-ui,sans-serif;padding:8px 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}
 #gq{width:100%;min-height:48px;margin-top:8px;font:16px "Instrument Sans",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}
-#cq,#ca,#iq,#ic{width:100%;min-height:48px;margin-top:8px;font:16px "Instrument Sans",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}.cl{display:block;margin-top:14px}
+#cq,#ca,#iq,#ic,#sk{width:100%;min-height:48px;margin-top:8px;font:16px "Instrument Sans",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}.cl{display:block;margin-top:14px}
 .co{border-top:1px solid var(--line);padding:14px 0}.co h3{margin:0 0 4px;font-size:18px}.co p{margin:4px 0}.co a{display:inline-block;padding:10px 0}
 dl{margin:0}dt{font-weight:700;border-top:1px solid var(--line);padding-top:12px}dd{margin:2px 0 12px}
 .order b:empty{display:none}
@@ -117,6 +117,20 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <main id="v-sync" hidden><div class="sheet">
 <h1>Sync your progress</h1>
 <p id="where"></p>
+<div id="auto" hidden>
+<h2 style="margin-top:24px">Automatic sync</h2>
+<p id="autost" role="status"></p>
+<div id="autoset">
+<p>Do step 1 once. Do steps 2 and 3 on each device, in the same browser or home screen app you study in.</p>
+<p><b>1. Make a private store.</b> <a id="mkrepo" target="_blank" rel="noopener">Create the private repo</a>. Everything is filled in. Check that it says Private, then tap Create.</p>
+<p><b>2. Make a key for this device.</b> <a id="mkkey" target="_blank" rel="noopener">Create the key</a>. Under Repository access, choose “Only select repositories” and pick <b>cc-study-progress</b>. Then tap Generate and copy the key.</p>
+<label for="sk"><b>3. Paste the key here.</b></label>
+<input id="sk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<button type="button" class="main" id="skon" style="margin-top:10px">Turn on sync</button>
+<p><small>The key is like a password. It stays in this browser and is sent only to GitHub. Never put it in a chat, an email or a public place.</small></p>
+</div>
+<div id="autoon" hidden><div class="go"><button type="button" class="main" id="sknow">Sync now</button><button type="button" id="skoff">Turn off on this device</button></div></div>
+</div>
 <h2 style="margin-top:24px">Send from here</h2>
 <p>Copy this version's code, then paste it into the other version.</p>
 <button type="button" class="main" id="copy">Copy progress code</button>
@@ -2658,7 +2672,71 @@ const raw={},int=x=>Number.isInteger(x)&&x>=0&&x<100,str=x=>typeof x==="string"&
 const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},written:{text:str,shown:x=>x===!!x,pts:int},cases:{pick:int},labs:{steps:x=>Number.isInteger(x)&&x>=0&&x<4096},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
 const pack=o=>{let s="";for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return"CC1:"+btoa(s)};
 const unpack=t=>{t=(t.replace(/\s+/g,"").match(/CC1:[\w+/]+=*/)||[])[0];if(!t)throw 0;return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))};
-$("where").textContent=OFFLINE?"This is your backup for when there is no internet. Progress is saved in this browser, on this device. Once you're back online, copy the code below and paste it into the Sync screen of your main online page.":"This is your main version, and it already syncs between your iPhone and PC. You only need this screen after studying offline: paste the offline code under “Bring in here”.";
+/* Automatic sync for the GitHub page: progress.json in the owner's private repo. Needs https, so the offline file doesn't use it. */
+const AUTO=OFFLINE&&/^https?:$/.test(location.protocol),SK="cc-sync-v1",OWN=location.hostname.split(".")[0],REPO="cc-study-progress",API="https://api.github.com/repos/"+OWN+"/"+REPO;
+let sc=null,syncing=false,again=false,syncT=0,halt=false;
+try{sc=AUTO?JSON.parse(localStorage.getItem(SK)):null}catch{}
+const keep=()=>{try{sc?localStorage.setItem(SK,JSON.stringify(sc)):localStorage.removeItem(SK)}catch{}};
+const gh=(p,o={},key=sc?.key)=>fetch(API+p,{...o,cache:"no-store",signal:AbortSignal.timeout?.(25000),headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"}});
+const enc=t=>{let s="";for(const b of new TextEncoder().encode(t))s+=String.fromCharCode(b);return btoa(s)};
+const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g,"")),c=>c.charCodeAt(0)));
+const SYNCMSG={401:"GitHub no longer accepts this key. It may have expired or been deleted. Turn sync off here, then add a new key.",403:"GitHub refused to save. Check that the key has Contents set to “Read and write”, then try again.",404:"The private repo can't be reached. Check that cc-study-progress exists and that the key was given access to it.",409:"Another device was saving at the same moment. It will try again soon.",public:"Sync stopped: cc-study-progress is public, so anyone could read your answers. Make it private on GitHub, then try again.",bad:"The saved progress file can't be read, so nothing was changed. Ask for help before you delete it."};
+function syncUI(t){
+  if(!AUTO)return;$("auto").hidden=false;$("autoset").hidden=!!sc;$("autoon").hidden=!sc;
+  $("autost").textContent=t||(sc?sc.last?"On. Last synced "+new Date(sc.last).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+".":"On.":"Off. Progress is saved only in this browser.");
+  document.querySelector('header a[href="#sync"]').textContent=halt?"Fix sync":"Sync";
+}
+const dirty=()=>{if(!AUTO||!sc||halt)return;if(syncing){again=true;return}clearTimeout(syncT);syncT=setTimeout(syncNow,8000)};
+const clean=(c,id,v)=>{
+  if(!shape[c]||!/^[\w-]{1,40}$/.test(id)||!v||typeof v!=="object")return null;
+  const x={at:Math.min(Number(v.at)||0,Date.now())};for(const f in shape[c])if(f in v&&shape[c][f](v[f]))x[f]=v[f];
+  return c==="asks"&&!(x.on&&x.q)?null:x};
+const newer=o=>{const t=[];for(const c in shape)for(const [id,v] of Object.entries(o[c]||{})){const x=clean(c,id,v),m=raw[c]?.[id];if(x&&(!m||(m.at||0)<x.at))t.push([c+"/"+id,x])}return t};
+async function syncNow(){
+  if(!AUTO||!sc||!ready||!db)return;if(syncing){again=true;return}
+  syncing=true;again=false;clearTimeout(syncT);syncT=0;let err=0;
+  try{
+    const i=await gh("");if(!i.ok)throw i.status;if((await i.json()).private!==true)throw "public";
+    for(let n=0;;n++){
+      const r=await gh("/contents/progress.json");let o={},sha;
+      if(r.ok){const j=await r.json();sha=j.sha;let t=j.content;if(!t&&j.size){const b=await gh("/git/blobs/"+sha);if(!b.ok)throw b.status;t=(await b.json()).content}
+        try{o=JSON.parse(dec(t||""));if(!o||typeof o!=="object"||Array.isArray(o))throw 0}catch{throw "bad"}}
+      else if(r.status!==404)throw r.status;
+      if(!sc)return;
+      db.many(newer(o));let ch=false;
+      for(const c in shape)for(const id in raw[c]||{}){const m=raw[c][id];o[c]??={};if(!o[c][id]||(o[c][id].at||0)<(m.at||0)){o[c][id]=m;ch=true}}
+      if(!ch)break;
+      const body=JSON.stringify({message:"Update study progress",content:enc(JSON.stringify(o)),...(sha?{sha}:{})});
+      const p=await gh("/contents/progress.json",{method:"PUT",body,keepalive:body.length<60000});
+      if(p.ok)break;if((p.status===409||p.status===422)&&n<3){await new Promise(f=>setTimeout(f,400*(n+1)+Math.random()*400));continue}throw p.status;
+    }
+    if(sc){sc.last=Date.now();keep()}
+  }catch(e){err=e}
+  finally{syncing=false}
+  if(!sc){syncUI();return}
+  halt=[401,403,404,"public","bad"].includes(err);
+  syncUI(err?SYNCMSG[err]||"Can't reach GitHub right now. Your progress is safe on this device and will sync when you're back online.":"");
+  if(again)dirty();
+  return err;
+}
+if(AUTO){
+  $("mkrepo").href="https://github.com/new?name="+REPO+"&visibility=private&description=My+study+progress";
+  $("mkkey").href="https://github.com/settings/personal-access-tokens/new?name=CC+Study+Path+sync&description=Saves+my+study+progress&contents=write&expires_in=365";
+  $("skon").onclick=async()=>{
+    const k=$("sk").value.trim(),s=$("autost"),b=$("skon");
+    if(!k){s.textContent="Paste your key in the box first.";return}
+    if(!/^github_pat_\w{20,}$/.test(k)){s.textContent=/^gh[a-z]_/.test(k)?"That is an older type of key that can open all your repos. Use the link in step 2 to make a safer one.":"That doesn't look like the whole key. It starts with github_pat_";return}
+    if(!ready){s.textContent="Your progress hasn't loaded yet.";return}
+    b.disabled=true;s.textContent="Connecting…";sc={key:k};const e=await syncNow();b.disabled=false;
+    if(e){const t=e===401?"GitHub didn't accept this key. Copy it again, or make a new one.":$("autost").textContent;sc=null;halt=false;keep();syncUI(t)}else{keep();$("sk").value="";syncUI()}};
+  $("sknow").onclick=()=>{halt=false;$("autost").textContent="Syncing…";syncNow()};
+  $("skoff").onclick=()=>{sc=null;halt=false;clearTimeout(syncT);keep();syncUI("Off on this device. Your progress is still here. You can also delete the key in your GitHub settings.")};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden||syncT){if(!halt)syncNow()}});
+  addEventListener("online",()=>{if(!halt)syncNow()});
+  setInterval(()=>{if(!document.hidden&&!halt)syncNow()},120000);
+  syncUI();
+}
+$("where").textContent=AUTO?"Your progress is saved in this browser. Turn on automatic sync to share it between this page on your iPhone and PC. To move progress to or from the Claude page, use the codes below.":OFFLINE?"This is your backup for when there is no internet. Progress is saved in this browser, on this device. Once you're back online, copy the code below and paste it into the Sync screen of your main online page.":"This is your main version, and it already syncs between your iPhone and PC. You only need this screen after studying offline: paste the offline code under “Bring in here”.";
 $("copy").onclick=async()=>{
   if(!ready){$("copied").textContent="Your progress hasn't loaded yet.";return}
   const o=$("code-out");o.value=pack(raw);o.hidden=false;
@@ -2672,13 +2750,7 @@ $("merge").onclick=async()=>{
   const m=$("merged"),b=$("merge");let o;
   if(!db||!ready){m.textContent="Progress can't be saved here right now.";return}
   try{o=unpack($("code-in").value);if(!o||typeof o!=="object")throw 0}catch{const t=$("code-in").value.replace(/\s+/g,"");m.textContent=!t?"Paste your code in the box first.":!t.includes("CC1:")?"That isn't the whole progress code: it should start with CC1: and yours starts with “"+t.slice(0,12)+"”. In the other version, open Sync and tap Copy again.":"Part of the code is missing. "+t.length.toLocaleString("en")+" characters arrived. Compare that with the number shown where you copied it, then copy it again.";return}
-  const todo=[];
-  for(const c in shape)for(const [id,v] of Object.entries(o[c]||{})){
-    if(!/^[\w-]{1,40}$/.test(id)||!v||typeof v!=="object")continue;
-    const x={at:Math.min(Number(v.at)||0,Date.now())};for(const f in shape[c])if(f in v&&shape[c][f](v[f]))x[f]=v[f];
-    if(c==="asks"&&!(x.on&&x.q))continue;
-    const mine=raw[c]?.[id];if(!mine||(mine.at||0)<x.at)todo.push([c+"/"+id,x]);
-  }
+  const todo=newer(o);
   b.disabled=true;m.textContent="Merging…";let n=0;
   try{for(const [p,v] of todo){await db.doc(p).set(v);n++}
     $("code-in").value="";delete draft["code-in"];m.textContent=n?`Done. ${n} ${n===1?"change":"changes"} brought in.`:"Already up to date."}
@@ -2690,7 +2762,7 @@ function localDb(){
   const K="cc-study-v1",subs={},read=()=>JSON.parse(localStorage.getItem(K)||"{}");
   const fire=c=>{const d=read()[c]||{};subs[c]?.({docs:Object.entries(d).map(([id,v])=>({id,data:()=>v}))})};
   read();addEventListener("storage",e=>{if(e.key===K)Object.keys(subs).forEach(fire)});
-  return{doc:p=>({set:async v=>{const [c,i]=p.split("/"),d=read();(d[c]??={})[i]=v;localStorage.setItem(K,JSON.stringify(d));fire(c)}}),collection:c=>({onSnapshot:f=>{subs[c]=f;fire(c)}})};
+  return{many:l=>{if(!l.length)return;const d=read(),cs=new Set;for(const [p,v] of l){const [c,i]=p.split("/");(d[c]??={})[i]=v;cs.add(c)}localStorage.setItem(K,JSON.stringify(d));cs.forEach(fire)},doc:p=>({set:async v=>{const [c,i]=p.split("/"),d=read();(d[c]??={})[i]=v;localStorage.setItem(K,JSON.stringify(d));fire(c);dirty()}}),collection:c=>({onSnapshot:f=>{subs[c]=f;fire(c)}})};
 }
 
 drawPath();drawStreak();route();
@@ -2725,6 +2797,7 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
     const key=x=>Object.keys(x).sort().map(k=>k+":"+x[k].choice+x[k].text+x[k].feedback).join("|"),same=key(o)===key(ans);ans=o;
     if(same||$("v-quiz").hidden||busy())return;
     const n=+location.hash.split("-")[1]||0;if(n&&qi[n]===0)qi[n]=null;quizView()});
+  syncNow();
 })();
 }
 
