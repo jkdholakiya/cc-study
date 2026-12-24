@@ -79,6 +79,7 @@ td,th{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px
 .pic line{stroke:var(--ink)}.pic line+polygon{fill:var(--ink);stroke:none}.pic line.o{stroke:var(--link);stroke-width:2.5}.pic line.o+polygon.o{fill:var(--link)}.pic line.d{stroke:var(--mute);stroke-dasharray:4 4}
 .ps details[open] em{visibility:hidden}.qp{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.qp h3{margin:0}.qp~.go{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);margin:0 -16px;padding:10px 16px}.qd{padding:0;margin:0 0 4px}.qd summary{min-height:48px;justify-content:flex-start;color:var(--link)}.qd summary em{display:none}
 .ps{border-top:1px solid var(--line);padding:20px 0 12px}.ps details{padding:0;margin:0}.ps summary{min-height:48px}.ps>a{display:inline-block;padding:10px 0}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.st div{background:var(--soft);border-radius:6px;padding:12px 8px;font-size:14px;line-height:1.3}.st b,.big b{display:block;font:800 28px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin-bottom:3px}.big b{display:inline;font-size:52px}.big{margin:8px 0 0}.wk{margin:6px 0 0}.wk path{fill:var(--hot);stroke:none}.pic.wk line{stroke:var(--line)}.go .main,.go .btn{flex:1;justify-content:center;text-align:center}.go a.btn{border:1px solid var(--line);border-radius:6px;font-weight:600;text-decoration:none;color:var(--ink)}
 .hero{background:var(--hot);color:#111;padding:20px 16px}.hero p{font-weight:600;margin:6px 0 16px}
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 #grid i{aspect-ratio:1;border:2px solid #111;border-radius:3px}#grid i.on{background:#111}#grid b{font-size:13px;text-align:center}
@@ -107,8 +108,9 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <main id="v-quiz" hidden></main>
 <main id="v-mcq" hidden></main>
 <main id="v-path" hidden>
+<div id="dash" hidden></div><div id="pm">
 <div class="hero"><h1>Your path to CC</h1><p id="count">50 sessions over 10 weeks</p><div id="grid" role="img" aria-label="Sessions done by week"></div></div>
-<div style="height:8px"></div><div id="weeks"></div><div id="ready"></div><div id="tour"></div>
+<div id="stand" style="margin-top:8px"></div><div id="weeks"></div><div id="tour"></div>
 <div class="card pad"><h2>The exam</h2>
 <table>
 <tr><th>Questions</th><td>100–125, adaptive</td></tr>
@@ -119,7 +121,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 <p>Move on when you score 80% or more on the week's quiz. Finishing a lesson ticks its sessions for you. If you miss a week, push later dates back instead of skipping topics.</p>
 <p>Before you book, do <a href="#lesson-23">AI security</a>, the <a href="#quiz-27">other question styles</a> and <a href="#lesson-24">exam day</a>.</p>
 <small>Outline effective 1 September 2026; checked 23 December 2026. <a href="https://www.isc2.org/certifications/cc/cc-certification-exam-outline">Official outline</a></small></div>
-</main>
+</div></main>
 
 <main id="v-sync" hidden><div class="sheet">
 <h1>Sync your progress</h1>
@@ -2508,6 +2510,9 @@ const explain=(box,q)=>{if(q[7])box.querySelector(".why").insertAdjacentHTML("af
 /* Quiz questions join the mix only once that quiz is finished, so its first score stays honest. */
 const pool=()=>{const l=Object.keys(bank).map(k=>[k,bank[k][4],bank[k][8]]);quizzes.filter(over).forEach(z=>z.qs.forEach((q,i)=>{if(!q[5])l.push(["l"+z.id+"q"+(i+1),q[4]??QD[z.id]??-1])}));return l};
 function nextMcq(){
+  if(mf){const Q=questions(),S=stats().S,p=pool().map(([k])=>k);let l=p.filter(k=>mf.hit(Q[k]));if(!l.length)l=p.filter(k=>Q[k].l===mf.l);if(!l.length)l=p;
+    let f=l.filter(k=>!recent.slice(-Math.min(4,l.length-1)).includes(k)),s=k=>!S[k]?1:S[k].ok?2:0,use=f.length?f:l,m=Math.min(...use.map(s)),u=use.filter(k=>s(k)===m);if(m===2)u=[u.sort((x,y)=>S[x].at-S[y].at)[0]];
+    mf.left=l.filter(k=>s(k)<2).length;mq={k:u[Math.floor(Math.random()*u.length)],c:null};recent=[...recent,mq.k].slice(-12);return}
   let l=pool().filter(([,d,v])=>(!mt||d===mt-1)&&(!ml||v===ml-1)).map(([k])=>k);const f=l.filter(k=>!recent.includes(k));if(f.length)l=f;
   const s=k=>mcq[k]?.seen||0,m=Math.min(...l.map(s));l=l.filter(k=>s(k)===m);
   mq={k:l[Math.floor(Math.random()*l.length)],c:null};recent=[...recent,mq.k].slice(-12);
@@ -2516,8 +2521,8 @@ function drawMcq(){
   const v=$("v-mcq");if(!mready){v.innerHTML='<div class="pad"><h1>MCQ practice</h1><p>Loading your progress…</p></div>';return}
   if(!mq||!find(mq.k))nextMcq();
   const q=find(mq.k).q,d=pool().find(([k])=>k===mq.k)?.[1]??-1,key="mcq-"+mq.k;
-  v.innerHTML='<div class="chips" role="group" aria-label="Topics">'+TOPICS.map((t,i)=>'<button type="button" data-t="'+i+'" aria-pressed="'+(i===mt)+'">'+t+"</button>").join("")+'</div><div class="sheet" style="min-height:0"><div class="lv" role="group" aria-label="Level">'+LEVELS.map((t,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===ml)+'">'+t+"</button>").join("")+"</div><small>"+(d<0?"Mixed review":DOM[d])+(q[8]==null?"":" · "+LEVELS[q[8]+1])+"</small><h2 style=\"margin-top:8px\">"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"mcq",order(mq,"p",q[1].length))+'<div class="go"><button type="button" data-m="show">Show me the answer</button><button type="button" class="main" data-m="next" hidden>Next question</button></div><div class="act" style="margin-top:20px" hidden>'+askBtn(key)+"</div>"+askHTML(key)+'</div><div class="card pad" id="mscore" style="margin-top:8px"></div>';
-  const tabs=v.querySelector(".chips"),on=v.querySelector("[aria-pressed=true]");tabs.scrollLeft=on.offsetLeft-16;
+  v.innerHTML=(mf?'<div class="card pad"><a class="back" href="#weak">My weaknesses</a><h1 style="font-size:28px">'+mf.name+"</h1><p>"+(mf.left?mf.left+(mf.left===1?" question":" questions")+" left to get right. The ones you missed come first.":"You got all of these right last time. Choose another area, or keep going to be sure.")+"</p></div>":'<div class="chips" role="group" aria-label="Topics">'+TOPICS.map((t,i)=>'<button type="button" data-t="'+i+'" aria-pressed="'+(i===mt)+'">'+t+"</button>").join("")+"</div>")+'<div class="sheet" style="min-height:0">'+(mf?"":'<div class="lv" role="group" aria-label="Level">'+LEVELS.map((t,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===ml)+'">'+t+"</button>").join("")+"</div>")+"<small>"+(d<0?"Mixed review":DOM[d])+(q[8]==null?"":" · "+LEVELS[q[8]+1])+"</small><h2 style=\"margin-top:8px\">"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"mcq",order(mq,"p",q[1].length))+'<div class="go"><button type="button" data-m="show">Show me the answer</button><button type="button" class="main" data-m="next" hidden>Next question</button></div><div class="act" style="margin-top:20px" hidden>'+askBtn(key)+"</div>"+askHTML(key)+'</div><div class="card pad" id="mscore" style="margin-top:8px"></div>';
+  const tabs=v.querySelector(".chips"),on=v.querySelector("[aria-pressed=true]");if(tabs)tabs.scrollLeft=on.offsetLeft-16;
   thread(key);if(mq.c!==null)paintMcq();scoreMcq();
 }
 function paintMcq(){
@@ -2526,7 +2531,7 @@ function paintMcq(){
 }
 function scoreMcq(){
   const e=$("mscore");if(!e)return;const all=Object.keys(bank),tried=all.filter(k=>mcq[k]).length,sum=(names,at)=>names.slice(1).map((n,i)=>{let s=0,o=0;all.forEach(k=>{if(bank[k][at]===i&&mcq[k]){s+=mcq[k].seen||0;o+=mcq[k].ok||0}});return'<div class="dom"><b>'+n+"</b> · "+(s?Math.round(o/s*100)+"% right":"not tried yet")+'<div class="bar"><i style="width:'+(s?o/s*100:0)+'%"></i></div></div>'}).join(""),n=due().length;
-  e.innerHTML="<h2>Your practice</h2><p>"+(run1.n?"This session: <b>"+run1.ok+" of "+run1.n+"</b> right. ":"Stop whenever you like. Every answer is saved. ")+"You've tried "+tried+" of "+all.length+" practice questions.</p><h3 style=\"margin-top:20px\">By level</h3>"+sum(LEVELS,8)+'<h3 style="margin-top:20px">By topic</h3>'+sum(TOPICS,4)+'<p><a href="#review">My mistakes</a>: '+(n?n+" ready to review":"none due")+"</p><small>Claude wrote these questions at CC level for practice. They aren't real ISC2 exam questions.</small>";
+  e.innerHTML="<h2>Your practice</h2><p>"+(run1.n?"This session: <b>"+run1.ok+" of "+run1.n+"</b> right. ":"Stop whenever you like. Every answer is saved. ")+"You've tried "+tried+" of "+all.length+" practice questions.</p><h3 style=\"margin-top:20px\">By level</h3>"+sum(LEVELS,8)+'<h3 style="margin-top:20px">By topic</h3>'+sum(TOPICS,4)+'<p><a href="#review">My mistakes</a>: '+(n?n+" ready to review":"none due")+'</p><p><a href="#weak">My weaknesses</a></p><small>Claude wrote these questions at CC level for practice. They are not real ISC2 exam questions.</small>';
 }
 $("v-mcq").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -3020,42 +3025,265 @@ $("tour").innerHTML='<details><summary><span><strong>Real product tour: NCYBRIX<
 const isDone=id=>{if(done[id]!==undefined)return done[id];const m=(links[id]||"").match(/^#lesson-(\d+)$/);if(m)return !!les["l"+m[1]]?.done;return id==="w1s2"&&!!les.l1?.done&&over(quizzes.find(z=>z.id===1))};
 const allS=weeks.flatMap((w,i)=>w[3].map((t,j)=>({id:"w"+(i+1)+"s"+(j+1),t,w:i+1,s:j+1})));
 const GOAL=10,todayN=()=>Object.values(mcq).filter(x=>x.seen&&x.at&&day(new Date(x.at))===now()).length;
-/* How each exam domain stands: practice questions tried, and how many were right the last time. */
-const domains=()=>DOM.map((name,i)=>{let n=0,ok=0;for(const k in bank)if(bank[k][4]===i&&mcq[k]?.seen){n++;if(mcq[k].last)ok++}return{name,i,n,p:n?Math.round(ok/n*100):0}});
+/* What the saved answers say: topics, mix-ups and readiness. Nothing here is saved; it is worked out from the answers each time. */
+const TN=Object.fromEntries(`1-1|Confidentiality, integrity, availability
+1-3|Identification, authentication, authorization
+1-4|MFA factors
+1-5|Personal accounts and non-repudiation
+1-6|Privacy principles
+2-1|Threat, vulnerability and risk
+2-2|Rating risks by likelihood and impact
+2-3|Measuring risk, and yearly loss
+2-4|Treating a risk
+2-5|Risk appetite and tolerance
+2-6|The risk management cycle
+2-8|Attack surface and threat vectors
+2-9|Kinds of impact
+3-1|Governance roles
+3-2|Privacy law roles
+3-3|Laws, standards and frameworks
+3-5|Policies, standards, procedures
+3-7|Audit evidence
+4-2|Administrative, technical, physical controls
+4-3|Preventive, detective, corrective controls
+4-4|ISC2 Code of Ethics
+4-5|Due care and due diligence
+4-8|Balancing security and ease of use
+5-1|Compliance compared with security
+5-2|Continuity planning
+5-3|Business impact and restore order
+5-4|Testing a continuity plan
+5-8|People first in an emergency
+6-1|Business continuity and disaster recovery
+6-2|RTO, RPO and MTD
+6-3|Full, differential and incremental backups
+6-4|Hot, warm and cold sites
+6-8|Redundancy and single points of failure
+6-9|Safe backups
+6-10|Adding up recovery time
+7-1|Types of phishing
+7-2|Social engineering tricks
+7-3|Spotting a phishing message
+7-4|Password attacks
+7-5|Security awareness and culture
+8-1|Useful security metrics
+8-2|KPIs and KRIs
+8-4|Reporting to the right people
+9-1|The account life cycle
+9-2|Privilege creep and access reviews
+9-3|Least privilege and need to know
+9-4|Separation of duties
+9-5|Service accounts
+9-6|Checking a person's identity
+10-1|DAC, MAC, RBAC and ABAC
+10-3|Admin and privileged access
+10-4|Single sign-on and federation
+10-5|Mantraps and tailgating
+10-6|Physical security
+10-7|Biometric errors
+10-8|Stronger login methods
+10-9|RADIUS, LDAP, Kerberos and OAuth
+10-10|Risk-based access
+10-11|Combining access rights
+10-12|Sessions after login
+11-1|OSI layers
+11-3|NAT and private addresses
+11-4|Ports and protocols
+11-6|IP addresses and subnets
+11-7|Network devices
+11-8|TCP and UDP
+11-9|DNS and DHCP
+12-1|Firewall rules
+12-2|IDS and IPS
+12-3|VPNs
+12-4|Wi-Fi security
+12-5|IoT and industrial devices
+12-6|Proxies, NAC and other network tools
+13-1|DDoS and on-path attacks
+13-2|DMZ, VLANs and segmentation
+13-3|Defense in depth
+13-4|Zero trust
+13-6|Web attacks
+13-7|Email checks: SPF, DKIM, DMARC
+13-8|Spoofing
+13-9|East-west traffic
+14-1|What makes it cloud
+14-2|IaaS, PaaS and SaaS
+14-3|Public, private, hybrid, community cloud
+14-4|Shared responsibility in the cloud
+14-5|Cloud mistakes
+14-6|Virtual machines and containers
+15-1|Data at rest, in transit and in use
+15-2|Classifying data
+15-3|Destroying data safely
+15-4|Symmetric and asymmetric encryption
+15-5|Digital signatures
+15-7|Masking, tokenizing and encrypting
+15-8|Password hashes and salt
+15-9|Certificates
+15-11|Hashing and integrity
+15-12|Stopping data leaks
+16-1|What a SIEM does
+16-2|Events, alerts and incidents
+16-3|Who attacks and why
+16-4|Virus, worm and trojan
+16-5|Stages of an attack
+16-6|Types of malware
+16-7|Monitoring and the SOC
+16-8|Supply chain attacks
+17-1|Incident response steps
+17-2|Collecting evidence
+17-3|Assets and secure settings
+17-4|Change management
+17-6|Patching and zero-days
+18-2|Scans and penetration tests
+18-3|Red, blue and purple teams
+18-4|Testing software
+18-6|Ranking weaknesses
+18-7|What a tester knows
+20-8|Contracts: SLA, NDA and MOU
+21-3|Is a control worth its cost?
+23-4|Signatures and unusual behaviour
+23-7|Using AI with care`.split("\n").map(l=>l.split("|")));
+/* Terms that are easy to mix up: explanation|lesson|terms. A term can have other spellings after "=". Only whole choices count, so a mix-up is never guessed from a long sentence. */
+const MIX=`Identification says who you are. Authentication proves it. Authorization decides what you may do. Accounting records what you did.|1|identification|authentication|authorization|accounting
+Confidentiality: only the right people see it. Integrity: it is correct and unchanged. Availability: it works when needed. Non-repudiation: nobody can deny their action.|1|confidentiality|integrity|availability|non-repudiation
+A vulnerability is the weakness. A threat is what could use it. Risk is how likely that is and how bad it would be.|2|threat|vulnerability|risk
+Avoid: stop doing it. Mitigate: make it smaller. Transfer: share the cost, for example with insurance. Accept: live with it knowingly.|2|avoid=risk avoidance=avoidance=avoid the risk=avoid it|mitigate=risk mitigation=mitigation=reduce=mitigate it|transfer=risk transfer=transference=transfer it|accept=risk acceptance=acceptance=accept it
+A policy says what and why. A standard gives the exact requirement. A procedure gives the steps. A guideline is advice.|3|policy|standard|procedure|guideline
+The controller decides why and how personal data is used. The processor only works on its instructions.|3|controller|processor
+Administrative controls are rules and training. Technical controls are systems. Physical controls are things you can touch.|4|administrative|technical=logical|physical
+Preventive stops it. Detective notices it. Corrective repairs it. Deterrent discourages it. Compensating is the next best thing.|4|preventive|detective|corrective|deterrent|compensating
+Due diligence is finding out before you decide. Due care is doing what a careful person would do.|4|due diligence|due care
+RTO: how long to get it back. RPO: how much recent work you can lose. MTD: the longest stop the business can survive.|6|rto=recovery time objective|rpo=recovery point objective|mtd=maximum tolerable downtime
+Full copies everything. Differential copies changes since the last full one. Incremental copies changes since the last backup of any kind.|6|full=full backup|differential=differential backup|incremental=incremental backup
+Hot is ready to take over. Warm has some equipment. Cold is mostly an empty room with power.|6|hot site|warm site|cold site
+Smishing is by text message, vishing by phone call. Whaling targets a top manager. Spear phishing targets one chosen person. Pharming sends you to a false site.|7|smishing|vishing|whaling|spear phishing|pharming
+DAC: the owner decides. MAC: labels decide. RBAC: your job role decides. ABAC: facts such as time and place decide.|10|dac=discretionary access control=discretionary|mac=mandatory access control=mandatory|rbac=role-based access control=role-based|abac=attribute-based access control=attribute-based
+False acceptance lets the wrong person in. False rejection keeps the right person out.|10|false acceptance|false rejection
+An IDS only warns, like a smoke alarm. An IPS also blocks, like a sprinkler.|12|ids|ips
+TCP checks that everything arrives. UDP sends quickly without checking.|11|tcp|udp
+IaaS rents you the machines. PaaS gives you a ready platform for your code. SaaS is finished software.|14|iaas|paas|saas
+Public is shared by anyone. Private is for one organisation. Community is for similar groups. Hybrid joins two kinds.|14|public cloud|private cloud|community cloud|hybrid cloud
+Encryption can be undone with the key and keeps data secret. Hashing can't be undone and shows if data changed.|15|encryption|hashing
+A virus needs someone to run it. A worm spreads by itself. A trojan pretends to be something useful.|16|virus|worm|trojan
+Contain stops it spreading. Eradicate removes the cause. Recover brings systems back. Preparation comes before all of them.|17|preparation|containment|eradication|recovery|lessons learned
+A scan lists known weaknesses automatically. In a penetration test, people try to use them, with permission.|18|vulnerability scan|penetration test
+Red attacks, blue defends, and purple is both teams learning together.|18|red team|blue team|purple team`.split("\n").map((l,i)=>{const [why,les,...t]=l.split("|"),m={};t.forEach(x=>{const w=x.split("=");w.forEach(y=>m[y]=w[0])});return{i,why,les:+les,m}});
+const UP=/^(rto|rpo|mtd|dac|mac|rbac|abac|ids|ips|tcp|udp)$/,nice=t=>UP.test(t)?t.toUpperCase():t.replace(/^([ips])aas$/,(_,a)=>(a==="i"?"I":a==="p"?"P":"S")+"aaS");
+const term=(g,x)=>g.m[x.replace(/&amp;/g,"&").trim().replace(/\.$/,"").replace(/^(an?|the) /i,"").toLowerCase()];
+/* Every question once: its topic, exam domain, and the mix-up group it can test. */
+const WT=[24,17.3,20,21.3,17.3],LD=n=>n<5?0:n<9?1:n<11?2:n<15?3:n<19?4:-1;
+let QX=null;
+function questions(){
+  if(QX)return QX;const n={},o={};Object.values(PQ).forEach(p=>n[p]=(n[p]||0)+1);
+  const add=(k,q,z)=>{const p=PQ[k],l=+p.split("-")[0],x={k,q,l,z,t:n[p]<3||!TN[p]?"L"+l:p,d:"abcde".includes(k[0])?q[4]:q[4]??LD(l)};
+    if(!q[5])MIX.forEach(g=>{const r=term(g,q[1][q[2]]);if(r&&q[1].some((c,j)=>j!==q[2]&&term(g,c)))x.g=g});o[k]=x};
+  for(const k in bank)add(k,bank[k]);quizzes.forEach(z=>z.qs.forEach((q,i)=>add("l"+z.id+"q"+(i+1),q,z)));return QX=o;
+}
+const tname=t=>t[0]==="L"?"Smaller topics in lesson "+t.slice(1):TN[t];
+/* Mocks: one score per finished attempt. A mock that is still running stays out of everything, so it gives nothing away. */
+const running=z=>z.cat==="mock"&&!!mocks["m"+z.id]?.start&&!over(z);
+function attempts(n){
+  const z=quizzes.find(x=>x.id===n),o=[];for(let r=0;r<=run(n);r++){if(r===run(n)&&running(z))continue;let a=0,ok=0;z.qs.forEach((q,i)=>{const c=ans["l"+n+(r?"r"+r:"")+"q"+(i+1)]?.choice;if(Number.isInteger(c)){a++;if(c===q[2])ok++}});if(a)o.push({a,p:Math.round(ok/z.qs.length*100)})}return o;
+}
+function stats(){
+  const Q=questions(),S={},quiz={},t={},g=MIX.map(()=>({n:0,ok:0,mix:0,open:0,w:{}})),perDay={};
+  for(const id in ans){const m=id.match(/^l(\d+)(?:r(\d+))?q(\d+)$/),c=ans[id]?.choice,k=m&&"l"+m[1]+"q"+m[3];if(!m||!Number.isInteger(c)||!Q[k])continue;(quiz[k]??=[]).push({c,at:ans[id].at||0})}
+  const count=(ms)=>{const d=day(new Date(ms));perDay[d]=(perDay[d]||0)+1};
+  for(const k in Q){
+    const x=Q[k];if(x.z&&running(x.z))continue;
+    const h=(hi[k]?.h||"").split(" ").filter(Boolean).map(s=>s.split(".")),m=mcq[k],a=(quiz[k]||[]).sort((p,q)=>p.at-q.at),right=c=>x.q[5]?c===0:c===x.q[2];
+    let at=-1,ok=false;if(h.length){at=hi[k].at??Date.now();ok=h.at(-1)[2]==="1"}
+    if(m?.seen&&(m.at||0)>at){at=m.at||0;ok=!!m.last}
+    if(a.length&&a.at(-1).at>at){at=a.at(-1).at;ok=right(a.at(-1).c)}
+    h.forEach(e=>count(parseInt(e[0],36)*6e4));if(!h.length){if(m?.seen&&m.at)count(m.at);a.forEach(e=>e.at&&count(e.at))}
+    if(at<0)continue;
+    const other=h.filter(e=>e[3]!=="m"&&e[2]==="0").length,bad=Math.max(h.filter(e=>e[2]==="0").length,(m?.seen||0)-(m?.ok||0)+other,a.filter(e=>!right(e.c)).length);
+    S[k]={ok,bad,at};const u=t[x.t]??={t:x.t,l:x.l,n:0,ok:0,bad:0,qs:0,twice:[]};u.n++;if(ok)u.ok++;u.bad+=bad;if(bad)u.qs++;if(bad>1)u.twice.push(k);
+    if(x.g){const y=g[x.g.i],r=term(x.g,x.q[1][x.q[2]]);let mixed=0;y.n++;if(ok)y.ok++;
+      (h.length?h.filter(e=>e[1]!=="-").map(e=>+e[1]):a.map(e=>e.c)).forEach(c=>{const w=c!==x.q[2]&&term(x.g,x.q[1][c]);if(w){y.mix++;mixed=1;const p=[w,r].sort().join("|");y.w[p]=(y.w[p]||0)+1}});if(mixed&&!ok)y.open++}
+  }
+  const T=Object.values(t).map(u=>({...u,p:Math.round(u.ok/u.n*100),s:(u.ok+1)/(u.n+2)}));
+  /* Weak: two or more questions missed, or one missed twice, and still under 80% on the latest answers. One slip isn't a weakness. */
+  const weak=T.filter(u=>u.p<80&&(u.qs>1||u.twice.length)).sort((a,b)=>(b.bad+b.twice.length)*(1-b.s)-(a.bad+a.twice.length)*(1-a.s));
+  const mix=g.map((y,i)=>({...y,...MIX[i]})).filter(y=>y.mix>1&&y.open&&y.ok/y.n<.8).sort((a,b)=>b.mix-a.mix);
+  const dom=DOM.map((name,i)=>{let all=0,n=0,ok=0;for(const k in Q){const x=Q[k];if(x.d!==i||x.z?.cat==="mock")continue;all++;if(S[k]){n++;if(S[k].ok)ok++}}const L=lessons.filter(l=>LD(l.id)===i);return{name,i,all,n,p:n?Math.round(ok/n*100):0,les:L.length,ld:L.filter(l=>les["l"+l.id]?.done).length}});
+  return{S,T,weak,mix,dom,perDay,tried:Object.keys(S).length,total:Object.keys(Q).length,low:T.filter(u=>u.n>=3&&u.p<80).sort((a,b)=>a.s-b.s||b.n-a.n).slice(0,5),high:T.filter(u=>u.n>=5&&u.p>=80).sort((a,b)=>b.s-a.s||b.n-a.n).slice(0,5)};
+}
+/* Readiness: four signs, and a score out of 100. The score is 60% domain results (by exam weight, and only full once 30 questions are tried), 30% mocks and 10% lessons. It stays under 80 until all four signs are done. */
 const ENOUGH=30;
+function readiness(s){
+  const need=lessons.filter(l=>l.id<19||l.id>22),L=need.filter(l=>les["l"+l.id]?.done).length,m=[23,24].map(n=>attempts(n).at(-1)?.p??null),good=s.dom.filter(d=>d.n>=ENOUGH&&d.p>=80).length;
+  const signs=[["Lessons 1 to 18, 23 and 24 finished",L+" of "+need.length,L>=need.length],["Domains at 80% or more",good+" of 5",good===5],...m.map((p,i)=>["Mock exam "+(i+1)+" at 80% or more",p===null?"Not finished yet":"Your score: "+p+"%",p>=80])],ok=signs.filter(x=>x[2]).length;
+  const raw=s.dom.reduce((a,d,i)=>a+WT[i]*d.p*Math.min(1,d.n/ENOUGH),0)/99.9*.6+((m[0]||0)+(m[1]||0))/2*.3+L/need.length*10;
+  return{signs,ok,score:ok===4?Math.max(80,Math.round(raw)):Math.min(79,Math.floor(raw))};
+}
+const mins=s=>{const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"};
+const dayBack=n=>{const d=new Date;d.setHours(12);d.setDate(d.getDate()-n);return d};
+function weekBars(name,f,unit){
+  const v=[...Array(7).keys()].map(i=>{const d=dayBack(6-i);return{v:f(day(d)),n:i===6?"Today":d.toLocaleDateString("en-GB",{weekday:"short"})}}),top=Math.max(1,...v.map(x=>x.v));
+  return'<h3 style="margin-top:22px">'+name+'</h3><figure class="pic wk"><svg viewBox="0 0 340 118" role="img" aria-label="'+name+": "+v.map(x=>x.n+" "+x.v+" "+unit).join(", ")+'">'+v.map((x,i)=>{const h=x.v?Math.max(4,x.v/top*72):0,X=10+i*47;return(h?'<path d="M'+X+" 94v-"+(h-3)+"q0-3 3-3h26q3 0 3 3v"+(h-3)+'z"/>':"")+'<text x="'+(X+16)+'" y="'+(88-h)+'" text-anchor="middle" class="'+(x.v?"t":"q")+'">'+x.v+'</text><text x="'+(X+16)+'" y="112" text-anchor="middle" class="q">'+x.n+"</text>"}).join("")+'<line x1="2" y1="94.500" x2="338" y2="94.500"/></svg></figure>';
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0,bar=(p,l)=>'<div class="bar"'+(l?' role="img" aria-label="'+l+'"':"")+'><i style="width:'+p+'%"></i></div>';
+const drillBtn=(id,t="Practise",c="btn")=>'<a class="'+c+'" href="#drill-'+id+'">'+t+"</a>";
+const tline=(u,go)=>'<div class="td"><span><strong>'+tname(u.t)+"</strong><small>"+u.ok+" of "+u.n+" right last time ("+u.p+"%)</small></span>"+(go?drillBtn(u.t):'<a class="btn" href="#lesson-'+u.l+'">Lesson '+u.l+"</a>")+"</div>";
+function drawStand(){
+  const v=$("stand");if(!v)return;if(!ready){v.innerHTML="";return}const s=stats(),r=readiness(s),w=s.mix.length+s.weak.length;
+  v.innerHTML='<div class="card pad"><h2>Where I stand</h2><div class="st"><div><b>'+r.score+'</b>readiness, out of 100</div><div><b>'+s.tried.toLocaleString("en")+"</b>of "+s.total.toLocaleString("en")+" questions tried</div><div><b>"+w+"</b>"+(w===1?"weak area":"weak areas")+'</div></div><div class="go"><a class="main" href="#progress">My progress</a><a class="btn" href="#weak">My weaknesses</a></div></div>';
+}
+function drawProgress(v){
+  const s=stats(),r=readiness(s),L=lessons.filter(l=>les["l"+l.id]?.done).length,qz=quizzes.filter(z=>z.cat!=="mock"),fin=qz.filter(over),qp=fin.length?Math.round(fin.reduce((a,z)=>a+tally(z).ok/z.qs.length*100,0)/fin.length):null;
+  let seen=0,okn=0;for(const k in mcq){seen+=mcq[k].seen||0;okn+=mcq[k].ok||0}
+  const sec=d=>Object.entries(tm).reduce((a,[k,x])=>a+(k.startsWith(d)?x.s||0:0),0),all=sec(""),span=(f,a,b)=>{let t=0;for(let i=a;i<b;i++)t+=f(day(dayBack(i)));return t},qd=d=>s.perDay[d]||0;
+  const done=Math.round((L/lessons.length+fin.length/qz.length+s.tried/s.total)/3*100),why=r.signs.find(x=>!x[2]),mk=[23,24].map(attempts),few=s.dom.filter(d=>d.n<ENOUGH),low=s.dom.filter(d=>d.n>=ENOUGH&&d.p<80).sort((a,b)=>a.p-b.p),next=(low.length?low:few).slice(0,2);
+  const tile=(n,t)=>"<div><b>"+n+"</b>"+t+"</div>",cmp=(a,b,f)=>f(a)+" in the last 7 days, "+f(b)+" in the 7 days before";
+  v.innerHTML='<div class="card pad"><a class="back" href="#path">Path</a><h1>My progress</h1><h2 style="margin-top:18px">Am I ready for the exam?</h2><p class="big"><b>'+r.score+"</b> out of 100</p>"+bar(r.score,"Readiness "+r.score+" out of 100")+"<p><b>"+(r.ok===4?"Yes, all four signs look good. Book the exam while it's fresh.":"Not yet: "+r.ok+" of 4 signs are ready.")+"</b></p>"+
+    r.signs.map(x=>'<div class="td"><span><strong>'+x[0]+"</strong><small>"+x[1]+"</small></span>"+(x[2]?"<em>Done</em>":"")+"</div>").join("")+
+    "<p><small>Domain results count for 60, mock exams for 30 and lessons for 10. The score stays below 80 until all four signs are done. It's a study guide, not your ISC2 score or a promise that you'll pass.</small></p></div>"+
+    '<div class="card pad"><h2>The five domains</h2><p><small>Right means your latest answer to each question. A domain needs '+ENOUGH+" questions before its score means much.</small></p>"+
+    s.dom.map(d=>'<div class="dom"><b>'+d.name+"</b><br><small>"+WT[d.i]+"% of the exam · "+pct(d.ld/d.les+d.n/d.all,2)+"% complete</small>"+bar(d.n<ENOUGH?0:d.p,d.name+(d.n<ENOUGH?": not enough answers yet":": "+d.p+"% right"))+"<small>"+(d.n<ENOUGH?"Not enough answers yet: "+d.n+" of "+ENOUGH:d.p+"% right")+" · "+d.n+" of "+d.all+" questions · "+d.ld+" of "+d.les+" lessons</small></div>").join("")+
+    (next.length?"<p><b>"+(low.length?"Work on these next:":"Practise these next:")+"</b></p><p>"+next.map(x=>'<a class="main" style="margin:0 8px 8px 0" href="#mcq-'+(x.i+1)+'">'+x.name+"</a>").join("")+"</p>":"")+"</div>"+
+    '<div class="card pad"><h2>Course so far</h2><div class="st">'+tile(done+"%","of the course done")+tile(L+"/"+lessons.length,"lessons")+tile(fin.length+"/"+qz.length,"quizzes")+tile(s.tried.toLocaleString("en"),"questions tried")+tile((s.total-s.tried).toLocaleString("en"),"questions left")+tile(mins(all),"study time")+tile(qp===null?"–":qp+"%","average quiz score")+tile(seen?pct(okn,seen)+"%":"–","MCQ answers right")+tile(s.mix.length+s.weak.length,s.mix.length+s.weak.length===1?"weak area":"weak areas")+"</div><p><small>Course done is the average of lessons, quizzes and questions tried. Study time has been counted since 24 December 2026.</small></p></div>"+
+    '<div class="card pad"><h2>Last 7 days</h2>'+weekBars("Questions answered",qd,"questions")+"<p><small>"+cmp(span(qd,0,7),span(qd,7,14),x=>x+(x===1?" question":" questions"))+".</small></p>"+weekBars("Minutes studied",d=>Math.round(sec(d)/60),"minutes")+"<p><small>"+cmp(span(sec,0,7),span(sec,7,14),mins)+".</small></p></div>"+
+    '<div class="card pad"><h2>Mock exams</h2>'+mk.map((a,i)=>'<div class="td"><span><strong>Mock exam '+(i+1)+"</strong><small>"+(a.length?a.map((x,j)=>"Try "+(j+1)+": "+x.p+"%"+(x.a<50?" ("+x.a+" answered)":"")).join(" · "):"Not finished yet")+'</small></span><a class="btn" href="#quiz-'+(23+i)+'">Open</a></div>').join("")+"</div>"+
+    '<div class="card pad"><h2>Weakest topics</h2>'+(s.low.length?s.low.map(u=>tline(u,1)).join(""):"<p>None yet. A topic appears here after 3 answers with fewer than 80% right.</p>")+'<p><a href="#weak">My Cybersecurity Weaknesses</a></p></div><div class="card pad"><h2>Strongest topics</h2>'+(s.high.length?s.high.map(u=>tline(u)).join(""):"<p>None yet. A topic appears here after 5 answers with 80% or more right.</p>")+"</div>";
+}
+const TOP=10;
+function drawWeak(v){
+  const s=stats(),n=s.mix.length+s.weak.length,item=(id,name,kind,bad,p,ok,of,why,les,twice)=>'<section class="card pad"><small>'+kind+"</small><h2>"+name+'</h2><div class="st"><div><b>'+bad+"</b>"+(kind==="Terms you mix up"?"mix-ups":bad===1?"mistake":"mistakes")+"</div><div><b>"+p+"%</b>latest accuracy</div><div><b>"+ok+"/"+of+"</b>right last time</div></div><p>"+why+"</p>"+(twice?.length?"<p><b>Missed more than once:</b></p><ul>"+twice.slice(0,3).map(k=>"<li>"+QX[k].q[0]+"</li>").join("")+"</ul>":"")+'<div class="go"><a class="main" href="#drill-'+id+'">Practise this</a><a class="btn" href="#lesson-'+les+'">Read lesson '+les+"</a></div></section>";
+  const names=y=>{const p=Object.entries(y.w).sort((a,b)=>b[1]-a[1]),t=[...new Set(p.flatMap(x=>x[0].split("|")))].slice(0,3).map(nice);const x=t.slice(0,-1).join(", ")+" and "+t.at(-1);return x[0].toUpperCase()+x.slice(1)};
+  v.innerHTML='<div class="card pad"><a class="back" href="#path">Path</a><h1>My Cybersecurity Weaknesses</h1><p>'+(n?n+(n===1?" area needs":" areas need")+" work. Start at the top.":s.tried<30?"You've tried "+s.tried+" questions. After about 30, this page starts to show what to work on.":"Nothing stands out right now. Keep practising, and look again in a few days.")+"</p><p><small>One slip doesn't count. An area appears when you miss two or more questions in it, or the same question twice, and leaves when your latest answers reach 80%. Asking to see the answer counts as a miss.</small></p>"+(n?"":'<a class="main" href="#mcq">Practise MCQs</a>')+"</div>"+
+    s.mix.slice(0,TOP).map(y=>item("m"+y.i,names(y),"Terms you mix up",y.mix,pct(y.ok,y.n),y.ok,y.n,y.why,y.les)).join("")+
+    s.weak.slice(0,Math.max(0,TOP-s.mix.length)).map(u=>item(u.t,tname(u.t),"Topic",u.bad,u.p,u.ok,u.n,u.t[0]==="L"?"Mixed smaller ideas from “"+lessons.find(l=>l.id===u.l).t+"”. Read the lesson again, then practise.":PIC[u.t][2],u.l,u.twice)).join("")+
+    (n>TOP?'<p class="pad">Plus '+(n-TOP)+" more. Work on these "+TOP+" first.</p>":"");
+}
+/* Practice on one weak area: missed questions first, then new ones, then the rest. */
+let mf=null;
+function drill(id){
+  const Q=questions(),g=/^m\d+$/.test(id)&&MIX[+id.slice(1)],hit=x=>g?x.g===g:x.t===id,l=Object.values(Q).filter(hit);if(!l.length)return null;
+  const name=g?Object.keys(Object.fromEntries(Object.values(g.m).map(x=>[nice(x),1]))).join(", "):tname(id);return{id,name:name[0].toUpperCase()+name.slice(1),hit,l:l[0].l};
+}
 function drawToday(){
   const e=$("today");if(!e)return;if(!ready){e.innerHTML="";return}
   const s=allS.find(x=>!isDone(x.id)),n=allS.filter(x=>isDone(x.id)).length,q=todayN(),d=due().length,t=now();
-  const wk=weeks.filter(w=>w[0]<=t).length,start=new Date(weeks[0][0]+"T12:00"),gap=n-Math.max(0,wk-1)*5;
+  const sx=stats(),wk1=sx.mix[0]?["m"+sx.mix[0].i,drill("m"+sx.mix[0].i).name]:sx.weak[0]?[sx.weak[0].t,tname(sx.weak[0].t)]:null,wk=weeks.filter(w=>w[0]<=t).length,start=new Date(weeks[0][0]+"T12:00"),gap=n-Math.max(0,wk-1)*5;
   const plan=!s?"All 50 sessions are done.":!wk?"Your 10-week plan starts on "+start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+". You can start early.":gap<0?"The calendar is "+-gap+(gap===-1?" session":" sessions")+" ahead of you. That's fine: keep the order and move the exam date if you need to.":"You're on plan. "+n+" of 50 sessions done.";
   const line=(a,b,c)=>'<div class="td"><span><strong>'+a+"</strong><small>"+b+"</small></span>"+c+"</div>";
   e.innerHTML='<article class="card pad"><h2>Today</h2><p>'+plan+"</p>"+
     (s?line(s.t,"Week "+s.w+", session "+s.s,'<a class="btn main" id="tgo" href="'+(links[s.id]||"#path")+'">Start</a>')+'<p style="margin:0 0 12px"><button type="button" data-tick="'+s.id+'">I\'ve done this session</button></p>':line("Book your exam","Check that you're ready first",'<a class="btn main" id="tgo" href="#ready">Check</a>'))+
     line("Answer "+GOAL+" practice questions",q>=GOAL?q+" answered today":q+" of "+GOAL+" today",q>=GOAL?"<em>Done</em>":'<a class="btn" href="#mcq">Practise</a>')+
     line("Review my mistakes",d?d+" ready to review":"None due today",d?'<a class="btn" href="#review">Review</a>':"<em>Done</em>")+
-    '<p style="margin-bottom:0"><a href="#ready">Am I ready for the exam?</a></p></article>';
+    (wk1?line(wk1[1],"Your weakest area now",'<a class="btn" href="#drill-'+wk1[0]+'">Practise</a>'):"")+'<p style="margin-bottom:0"><a href="#progress">Am I ready for the exam?</a></p></article>';
 }
 $("feed").addEventListener("click",e=>{const b=e.target.closest("[data-tick]");if(!b||!db)return;const id=b.dataset.tick;done[id]=true;put("ticks/"+id,{done:true});mark();drawToday();$("tgo")?.focus({preventScroll:true})});
-/* Readiness */
-function drawReady(){
-  const v=$("ready");if(!v)return;if(!ready){v.innerHTML="";return}
-  const d=domains(),L=lessons.filter(l=>les["l"+l.id]?.done).length,mock=id=>{const z=quizzes.find(x=>x.id===id);return over(z)?Math.round(tally(z).ok/z.qs.length*100):null},m1=mock(23),m2=mock(24);
-  const known=d.filter(x=>x.n>=ENOUGH),weak=[...known].filter(x=>x.p<80).sort((a,b)=>a.p-b.p).slice(0,2),few=d.filter(x=>x.n<ENOUGH);
-  const checks=[["Lessons 1 to 18, 23 and 24 finished",lessons.filter(l=>(l.id<19||l.id>22)&&les["l"+l.id]?.done).length,20,""],["Topics at 80% or more",known.filter(x=>x.p>=80).length,5,""]],ok=checks.filter(c=>c[1]>=c[2]).length+(m1>=80)+(m2>=80);
-  const li=(t,s,y)=>'<div class="td"><span><strong>'+t+"</strong><small>"+s+"</small></span>"+(y?"<em>Done</em>":"")+"</div>";
-  v.innerHTML='<div class="card pad"><h2>Am I ready for the exam?</h2><p>'+(ok===4?"Yes, all four signs look good. Book the exam while it's fresh.":ok+" of 4 signs are ready.")+"</p>"+
-    checks.map(c=>li(c[0],c[1]+" of "+c[2],c[1]>=c[2])).join("")+[["Mock exam 1",m1],["Mock exam 2",m2]].map(([t,p])=>li(t+" at 80% or more",p===null?"Not finished yet":"Your score: "+p+"%",p>=80)).join("")+
-    '<h3 style="margin-top:22px">Your topics</h3><p><small>From MCQ practice, using your latest answer to each question. A topic needs '+ENOUGH+" questions before its score means much.</small></p>"+
-    d.map(x=>'<div class="dom"><b>'+x.name+"</b> · "+(x.n<ENOUGH?x.n+" of "+ENOUGH+" questions tried":x.p+"% right")+'<div class="bar"><i style="width:'+(x.n<ENOUGH?0:x.p)+'%"></i></div></div>').join("")+
-    (weak.length||few.length?"<p><b>"+(weak.length?"Work on these next:":"Practise these next:")+"</b></p><p>"+(weak.length?weak:few.slice(0,2)).map(x=>'<a class="main" style="margin:0 8px 8px 0" href="#mcq-'+(x.i+1)+'">'+x.name+"</a>").join("")+"</p>":"")+
-    "<small>These signs are a study guide, not an official rule or a promise that you'll pass.</small></div>";
-}
 function drawPath(){
+  const a=location.hash.slice(1),d=$("dash"),on=["progress","ready","weak"].includes(a);d.hidden=!on;$("pm").hidden=on;if(on){if(!ready)d.innerHTML="";else a==="weak"?drawWeak(d):drawProgress(d);return}drawStand();
   career.forEach((_,i)=>{const e=$("k"+(i+1));e.checked=!!done["k"+(i+1)];e.disabled=!ready});$("nk").textContent=career.filter((_,i)=>done["k"+(i+1)]).length+"/"+career.length;
   let n=0,c="";for(let s=1;s<=5;s++)for(let w=1;w<=10;w++)c+=`<i class="${isDone("w"+w+"s"+s)?"on":""}"></i>`;
   $("grid").innerHTML=c+weeks.map((_,i)=>`<b>${i+1}</b>`).join("");
   weeks.forEach((_,i)=>{let k=0;for(let s=1;s<=5;s++){const id="w"+(i+1)+"s"+s;$(id).checked=isDone(id);$(id).disabled=!ready;if(isDone(id))k++}n+=k;$("n"+i).textContent=k+"/5"});
-  $("count").textContent=n?`${n} of 50 sessions done`:"50 sessions over 10 weeks";$("grid").setAttribute("aria-label",`${n} of 50 sessions done`);drawReady();
+  $("count").textContent=n?`${n} of 50 sessions done`:"50 sessions over 10 weeks";$("grid").setAttribute("aria-label",`${n} of 50 sessions done`);
 }
 $("weeks").addEventListener("change",async e=>{
   const id=e.target.id,v=e.target.checked;if(!db)return;done[id]=v;drawPath();if(v)mark();
@@ -3064,16 +3292,16 @@ $("weeks").addEventListener("change",async e=>{
 
 function route(){
   let h=location.hash.slice(1)||"read";if(h==="lesson")h="lessons";
-  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
+  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",progress:"path",weak:"path",drill:"mcq",sync:"sync",review:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
   for(const x of["read","lessons","quiz","mcq","path","sync"])$("v-"+x).hidden=x!==tab;
   document.querySelectorAll("#tabs a").forEach(l=>l.hash==="#"+tab?l.setAttribute("aria-current","page"):l.removeAttribute("aria-current"));
   if(tab==="read"){drawChips();drawFeed()}
   if(tab==="lessons")a==="glossary"?drawGlossary():a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):a==="pictures"?drawPics():a==="incidents"||a==="incident"?drawIncs(a==="incident"):drawLessons(a==="lesson"?+n:0);
   if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
-  if(tab==="mcq"){if(TOPICS[+n]&&+n){mt=+n;ml=0;mq=null}if(mq?.c!=null)mq=null;drawMcq()}
+  if(tab==="mcq"){const f=a==="drill"?drill(h.slice(6)):null;if(f?.id!==mf?.id)mq=null;mf=f;if(a==="mcq"&&TOPICS[+n]&&+n){mt=+n;ml=0;mq=null}if(mq?.c!=null)mq=null;drawMcq()}
   if(tab==="path")drawPath();
   if(tab==="sync"){$("copied").textContent=$("merged").textContent="";$("code-out").hidden=true}
-  hashNow=h;scrollTo(0,0);if(a==="ready")$("ready").scrollIntoView();
+  hashNow=h;scrollTo(0,0);
 }
 addEventListener("hashchange",route);
 document.addEventListener("input",e=>{if(e.target.matches("textarea"))draft[e.target.id]=e.target.value});
