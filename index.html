@@ -409,7 +409,7 @@ const lessons=[
 {id:24,to:"path",t:"Booking and exam day",m:"About 15 minutes",s:[
 ["How the exam behaves",`<p>These rules come from ISC2's <a href="https://www.isc2.org/certifications/computerized-adaptive-testing">adaptive testing page</a>, checked 23 December 2026.</p><ul><li><b>You can't go back.</b> Once you confirm an answer, you can't review or change it.</li><li><b>100 to 125 questions</b> in 2 hours. It can stop any time after 100, when the result is clear.</li><li><b>25 questions don't count.</b> They're being tried out, and you can't tell which ones.</li><li><b>You must reach question 100.</b> Running out of time before that is an automatic fail.</li><li><b>700 out of 1000 to pass.</b> This is a scaled score, so it doesn't mean 70% of the questions.</li></ul><p class="tip">Aim for a little under one minute per question. After one hour, try to be near question 60, and never below 50.</p>`],
 ["Question styles",`<p>Most practice is multiple choice, but ISC2 says questions <a href="https://www.isc2.org/exams/before-your-exam">may also include</a> charts, tables, calculations, putting steps in order, drag and drop, clicking part of an image, scenarios or video.</p><p>ISC2 doesn't say how many you'll get. Practise in the <a href="#quiz-27">Other question styles</a> quiz.</p>`],
-["Before you book",`<ul><li>Score 80% on both mocks here, and on one from another source.</li><li>Your first and last name must <b>exactly match</b> your ID. You can change it up to 48 hours before, not on the day.</li><li>Need extra time or other support? Ask ISC2 <b>before</b> you book.</li><li>Look at the option that includes a second attempt. Compare its price with paying again.</li></ul>`],
+["Before you book",`<ul><li>Score 80% on both mocks here, and on one from another source.</li><li>Sit at least one <a href="#exam">full exam</a> here, to get used to the length.</li><li>Your first and last name must <b>exactly match</b> your ID. You can change it up to 48 hours before, not on the day.</li><li>Need extra time or other support? Ask ISC2 <b>before</b> you book.</li><li>Look at the option that includes a second attempt. Compare its price with paying again.</li></ul>`],
 ["On the day",`<ul><li>Bring <b>two original IDs</b>. Both must be in date. The main one needs your photo and signature, and the second needs your signature. The name must match your booking exactly. Check the <a href="https://www.isc2.org/exams/exam-day">accepted list</a>.</li><li>Arrive at least <b>30 minutes early</b>. ISC2 counts you as late if you arrive within 15 minutes of your start time. You could then lose your seat and your fee.</li><li>Phones and other devices are locked away. Expect a palm scan and a security check.</li><li>You have <b>3 minutes</b> to accept the confidentiality agreement. If you don't, you can't sit the exam and lose the fee.</li><li>Breaks are allowed, but the clock keeps running.</li></ul>`],
 ["After the exam",`<p><b>If you pass:</b> you get no score, just a pass. ISC2 emails the official result. You then complete a <a href="https://www.isc2.org/endorsement">short application</a> within <b>nine months</b>. CC needs no work experience and no endorser. You pay US$50 a year, and need continuing education credits to keep it.</p><p><b>If you don't:</b> you see how you did in each domain, which shows what to study. You can try again after 30 days, then 60, then 90, up to four times in 12 months. Many good people need a second try.</p>`],
 ["Last-week checklist",`<ol><li>Clear <a href="#review">My mistakes</a>.</li><li>Skim the <a href="#glossary">glossary</a> for words you can't explain.</li><li>Re-read the exam tips in the orange boxes.</li><li>Check your IDs, route and appointment time.</li><li>Stop studying the evening before, and sleep.</li></ol><p>Rules can change, so check ISC2's site again when you book.</p>`]]}];
@@ -2308,7 +2308,7 @@ const written=`0|Explain|Explain confidentiality, integrity and availability to 
 4|Scenario|Ransomware appears on one PC in Accounts. What do you do first, and what should you not do?|Disconnect the PC from the network;;Don't switch it off or wipe it without advice;;Tell the incident team straight away;;Check if other PCs and the backups are affected;;Don't pay, or contact the attacker, on your own|I would disconnect the PC from the network at once, by cable and Wi-Fi, so that the malware can't spread. I would leave it switched on, unless the plan says something else, because its memory may hold evidence. I would tell the incident team, and we would check other PCs and protect the backups. I would not wipe it or pay by myself.|Restoring from backup straight away. First you must know that the attacker is gone and that the backup is clean.|17
 4|Explain|What is the difference between a vulnerability scan and a penetration test?|A scan is mostly automatic, and lists known weaknesses;;A penetration test is done by people who try to use weaknesses;;A test needs written permission and a clear scope;;They are used together|A vulnerability scan is mostly automatic. It lists known weaknesses, such as missing patches, and can run every week. In a penetration test, skilled people try to use weaknesses to get in, which shows the real effect. It needs written permission and agreed limits. A company normally scans often and tests less often.|Forgetting permission. Testing a system without written permission can be a crime.|18
 4|Scenario|An engineer wants to change a firewall rule on a live network tonight "because it's quick." Which questions do you ask before you agree?|Why is it needed, and what is the risk?;;Who has approved it?;;Has it been tested?;;How do we go back if it fails?;;Who will be told, and when will it be done and recorded?|I would ask why the change is needed and what could stop working. I would check who approved it, and whether it was tested. I would ask how we return to the old rule if something breaks, and who should be told. After the change, we test the service and record what was done. If it is a real emergency, we use the emergency change process.|Agreeing because the change is small. Small changes that weren't checked cause many outages.|17`.split("\n").map(x=>{const p=x.split("|");return{d:+p[0],kind:p[1],q:p[2],pts:p[3].split(";;"),a:p[4],m:p[5],l:+p[6]}});
-let lb={},cs={},wr={},db=null,ask=null,ready=false,done={},ans={},st={},days={},asks={},les={},mocks={},misses={},mcq={},topic="For you",qi={},step={},hashNow="",draft={},hi={},tm={},shown={},sch={},cd={};
+let lb={},cs={},wr={},db=null,ask=null,ready=false,done={},ans={},st={},days={},asks={},les={},mocks={},misses={},mcq={},topic="For you",qi={},step={},hashNow="",draft={},hi={},tm={},shown={},sch={},cd={},exs={};
 const pad=n=>String(n).padStart(2,"0"),day=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),now=()=>day(new Date(Date.now()));
 const say=t=>{$("save").textContent=t;$("save").hidden=!t};
 const failed="Couldn't save that. Check your connection and try again.";
@@ -2439,7 +2439,7 @@ const clock=n=>{const s=Math.max(0,Math.ceil(left(n)/1000));return Math.floor(s/
 function drawQuiz(n){
   const v=$("v-quiz"),z=quizzes.find(x=>x.id===n);
   if(!z){const g=(t,f)=>'<h2 class="grp">'+t+"</h2>"+quizzes.filter(f).sort((a,b)=>(lessonOf(a)||a.id)-(lessonOf(b)||b.id)).map(row).join("");
-    const t2=ready?todo():{q:0,c:0,s:0},t3=t2.q+t2.c+t2.s;v.innerHTML='<div class="pad" style="padding-bottom:0"><h1>Quiz</h1><p>Short quizzes tell you why straight away. Aim for 80% before you move on.</p></div>'+'<a class="row" href="#revise"><span><strong>Daily revision</strong><small>Missed questions, flashcards and three scenarios, brought back at the right time</small></span><em>'+(t3?t3+" to do":"Done")+"</em></a>"+'<a class="row" href="#review"><span><strong>My mistakes</strong><small>Questions you missed, brought back for practice</small></span><em>'+(due().length?due().length+" ready":"None due")+"</em></a>"+'<a class="row" href="#mcq"><span><strong>MCQ practice</strong><small>'+Object.keys(bank).length+' random questions: easy, medium or hard</small></span><em>Start</em></a>'+'<a class="row" href="#write"><span><strong>Written practice</strong><small>'+written.length+' questions with model answers: explain it, or decide what to do</small></span><em>'+wdone().length+"/"+written.length+"</em></a>"+g("After each lesson",z=>!z.cat)+g("Reviews and checkpoints",z=>z.cat==="check")+g("Mock exams",z=>z.cat==="mock");return}
+    const t2=ready?todo():{q:0,c:0,s:0},t3=t2.q+t2.c+t2.s;v.innerHTML='<div class="pad" style="padding-bottom:0"><h1>Quiz</h1><p>Short quizzes tell you why straight away. Aim for 80% before you move on.</p></div>'+'<a class="row" href="#revise"><span><strong>Daily revision</strong><small>Missed questions, flashcards and three scenarios, brought back at the right time</small></span><em>'+(t3?t3+" to do":"Done")+"</em></a>"+'<a class="row" href="#review"><span><strong>My mistakes</strong><small>Questions you missed, brought back for practice</small></span><em>'+(due().length?due().length+" ready":"None due")+"</em></a>"+'<a class="row" href="#mcq"><span><strong>MCQ practice</strong><small>'+(ready?open4().length:700)+' questions that follow your level, or choose easy, medium or hard</small></span><em>Start</em></a>'+'<a class="row" href="#write"><span><strong>Written practice</strong><small>'+written.length+' questions with model answers: explain it, or decide what to do</small></span><em>'+wdone().length+"/"+written.length+"</em></a>"+g("After each lesson",z=>!z.cat)+g("Reviews and checkpoints",z=>z.cat==="check")+'<h2 class="grp">Full exam</h2><a class="row" href="#exam"><span><strong>Exam simulator</strong><small>100 or 125 questions in 2 hours, with a report by domain</small></span><em>'+(ready&&xrun()?"Continue":ready&&xdone().length?xscore(xdone().at(-1)).p+"%":"Start")+"</em></a>"+g("Shorter mock exams",z=>z.cat==="mock");return}
   const L=z.qs.length,mock=z.cat==="mock",top=(a,w)=>'<div class="sheet"><a class="back" href="#quiz">All quizzes</a>'+(mock&&!over(z)&&mocks["m"+n]?.start?'<span class="back clock" id="clock">'+clock(n)+"</span>":"")+"<br><small>"+a+'</small><div class="bar"><i style="width:'+w+'%"></i></div>';
   if(mock&&!mocks["m"+n]?.start){
     v.innerHTML='<div class="sheet"><a class="back" href="#quiz">All quizzes</a><h1>'+z.t+'</h1><p>'+L+' questions in 60 minutes, spread across the five domains like the real exam.</p><ul><li>You won’t see what’s right until the end.</li><li>After you tap Next, you can’t go back.</li><li>The clock keeps running if you leave the page.</li></ul><p>The real exam is longer, with 100–125 questions in 2 hours, and adapts to your answers. Claude wrote these questions; they aren’t official ISC2 questions. Before you book, also try at least one mock exam from another source that covers the September 2026 outline.</p><button type="button" class="main" data-start>Start the clock</button></div>';return}
@@ -2486,9 +2486,74 @@ function review(k,ok){
   const b=ok?s.b+1:s&&s.b>2?1:0,due=ok&&b<6?dayStart(STEP[b]):Date.now(),at=Date.now();
   sch[k]={b,due,at};misses[k]={hits:b>5?2:b?1:0,due,at};put("rev/"+k,{b,due});put("misses/"+k,{hits:misses[k].hits,due});
 }
-const inPlan=()=>[...new Set([...Object.keys(misses),...Object.keys(sch)])].map(k=>[k,sched(k)]).filter(([k,s])=>s&&s.b<6&&find(k));
+const inPlan=(u=xuse())=>[...new Set([...Object.keys(misses),...Object.keys(sch)])].map(k=>[k,sched(k)]).filter(([k,s])=>s&&s.b<6&&find(k)&&!u.live.has(k));
 const due=()=>inPlan().filter(([,s])=>s.due<=Date.now()).sort((a,b)=>a[1].due-b[1].due).map(x=>x[0]);
 const soon=n=>inPlan().filter(([,s])=>s.due>Date.now()&&s.due<dayStart(n+1)).length,waiting=()=>inPlan().filter(([,s])=>s.due>Date.now()).length;
+/* Full exam. These 200 MCQs stay out of practice until they have been used in an exam, so that the first two 100-question exams are all new. Never change this list.
+   exams/{id} = {n: questions, start, end (0 = still running), q: question ids, a: one character per question (0-3, or - for no answer), f: how many were new}. */
+const HELD=new Set("a2 a7 a12 a18 a20 a22 a26 a38 a39 a43 a48 a51 a55 a66 a69 a70 a74 a77 a84 a85 a90 a95 a99 a103 a107 a110 a111 a112 a113 a119 a120 a131 a141 a148 a160 a161 a163 a164 a180 a182 a189 a191 a196 a201 a204 a205 a206 a207 b5 b7 b19 b25 b27 b29 b35 b43 b44 b64 b70 b78 b83 b100 b106 b109 b112 b114 b115 b116 b131 b135 b137 b138 b139 b140 b145 b147 b151 b154 b158 b159 b160 b163 c8 c12 c20 c28 c43 c45 c46 c51 c55 c61 c62 c64 c71 c73 c77 c78 c79 c92 c93 c94 c97 c104 c107 c108 c114 c119 c121 c129 c130 c132 c134 c135 c138 c139 c148 c157 c161 c165 c169 c172 d20 d24 d26 d30 d32 d49 d50 d51 d59 d61 d63 d69 d73 d79 d80 d91 d97 d104 d109 d116 d123 d130 d133 d138 d140 d143 d144 d146 d147 d151 d156 d157 d158 d160 d163 d174 d177 d178 d180 d182 d185 d186 d187 d189 e17 e32 e36 e37 e46 e52 e55 e58 e59 e60 e73 e75 e76 e78 e80 e85 e89 e93 e101 e115 e117 e120 e121 e129 e130 e133 e135 e140 e142 e150 e153 e154 e156 e157".split(" ")),XLIM=120*60000,XQ=/^[a-e]\d{1,3}( [a-e]\d{1,3}){99,124}$/;
+let XC=null;
+const xstop=x=>x.end||x.start+XLIM,xover=x=>!!x.end||Date.now()>=x.start+XLIM;
+const xlist=()=>Object.entries(exs).filter(([,x])=>x.start&&XQ.test(x.q||"")&&x.a?.length===x.q.split(" ").length).map(([id,x])=>({...x,id,qs:x.q.split(" ")})).sort((a,b)=>a.start-b.start);
+const xdone=()=>xlist().filter(xover),xrun=()=>xlist().find(x=>!xover(x));
+/* used = answered in a finished exam, live = in the exam that is running now */
+const xuse=()=>{const r=xrun(),s=xlist().map(x=>x.id+xover(x)).join();if(XC?.s!==s){const used=new Set;xdone().forEach(x=>x.qs.forEach((k,i)=>{if(x.a[i]!=="-")used.add(k)}));XC={s,used,live:new Set(r?r.qs:[])}}return XC};
+const saved=(k,u)=>HELD.has(k)&&!u.used.has(k)&&!mcq[k]&&!hi[k],open4=()=>{const u=xuse();return Object.keys(bank).filter(k=>!u.live.has(k)&&!saved(k,u))};
+const quota=n=>{const s=WT.reduce((a,b)=>a+b),r=WT.map(w=>w*n/s),o=r.map(Math.floor);let l=n-o.reduce((a,b)=>a+b);r.map((x,i)=>[Math.round((x-o[i])*1e6),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,l).forEach(([,i])=>o[i]++);return o};
+const mixUp=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+function xmake(n){
+  const S=stats().S,rank=k=>S[k]?2:HELD.has(k)?0:1,q=quota(n).flatMap((m,d)=>mixUp(Object.keys(bank).filter(k=>bank[k][4]===d)).sort((a,b)=>rank(a)-rank(b)||(S[a]?.at||0)-(S[b]?.at||0)).slice(0,m));
+  return{n,start:Date.now(),end:0,q:mixUp(q).join(" "),a:"-".repeat(n),f:q.filter(k=>!S[k]).length};
+}
+const xsave=(id,x)=>{exs[id]=x;put("exams/"+id,x)};
+/* Ends an exam once. When time runs out the save keeps the time of the last answer, so an old copy on another device can never replace newer answers. Wrong answers go into the revision plan; questions with no answer stay new. */
+function xend(id){
+  const x=exs[id];if(!x||x.end||!raw.rev||!raw.misses)return;const ids=x.q.split(" ");const end=Math.min(Date.now(),x.start+XLIM);if(Date.now()>=x.start+XLIM){exs[id]={...x,end};db.doc("exams/"+id).set({...x,end,at:(x.at||x.start)+1}).catch(()=>say(failed))}else xsave(id,{...x,end});
+  ids.forEach((k,i)=>{if(x.a[i]!=="-"&&bank[k])review(k,+x.a[i]===bank[k][2])});
+}
+const xscore=x=>{const d=DOM.map(()=>({n:0,ok:0}));let ok=0,no=0;x.qs.forEach((k,i)=>{const q=bank[k];if(!q)return;const r=x.a[i]!=="-"&&+x.a[i]===q[2];d[q[4]].n++;if(r){ok++;d[q[4]].ok++}if(x.a[i]==="-")no++});return{ok,no,d,p:Math.round(ok/x.n*100)}};
+const xclock=x=>{const s=Math.max(0,Math.ceil((x.start+XLIM-Date.now())/1000));return Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
+const xday=x=>new Date(x.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),xdiff=(a,b)=>a===b?"same as last time":Math.abs(a-b)+(a>b?" points up":" points down")+" from last time";
+const XNOTE="<p><small>Unofficial practice. Claude wrote these questions; they are not from ISC2. The real exam is adaptive: it picks each question from your earlier answers and gives a scaled score out of 1000. This one does neither, so its percentage can't be turned into an ISC2 score.</small></p>";
+let xpick=null,xask=false;
+function drawExam(a){
+  const v=$("v-quiz");if(!ready||!raw.exams||!raw.hist||!raw.mcq||!raw.answers){v.innerHTML='<div class="pad"><h1>Full exam</h1><p>Loading your progress…</p></div>';return}
+  const r=xrun();if(a==="run"&&r)return drawXq(r);const l=xdone(),x=l.find(x=>x.id===a);if(x)return drawXr(x,l);
+  const u=xuse(),fresh=[...HELD].filter(k=>saved(k,u)).length;
+  v.innerHTML='<div class="card pad"><a class="back" href="#quiz">All quizzes</a><h1>Full exam</h1>'+(r?"<p>Your exam is still running. <b>"+r.a.replace(/-/g,"").length+" of "+r.n+'</b> answered, <span id="xclock">'+xclock(r)+'</span> left.</p><div class="go"><a class="main" href="#exam-run">Continue</a>'+(xask?"":'<button type="button" data-x="ask">End it now</button>')+"</div>"+(xask?'<p style="margin-top:16px" role="status"><b>End this exam?</b> You can\'t go back to it. Questions you haven\'t answered count as wrong.</p><div class="go"><button type="button" data-x="stay">Keep going</button><button type="button" class="main" data-x="end">End it</button></div>':""):
+    "<p>Practise the real length and pressure. Do this when you have two quiet hours.</p><ul><li>2 hours, and the clock keeps running if you leave.</li><li>Questions follow the five domains by exam weight.</li><li>No explanations until the end.</li><li>After you tap Next, you can't go back.</li></ul><p>The real exam has 100 to 125 questions in 2 hours.</p>"+'<div class="go"><button type="button" class="main" data-x="100">100 questions</button><button type="button" data-x="125">125 questions</button></div>'+(fresh?"<p style=\"margin-top:16px\">"+fresh+" questions are saved for exams only. You won't meet them in practice first.</p>":"<p style=\"margin-top:16px\">You have used all the saved exam questions. New exams start with questions you haven't tried, then the ones you answered longest ago.</p>"))+XNOTE+"</div>"+
+    (l.length?'<div class="card pad"><h2>Your exams</h2>'+l.map((x,i)=>{const s=xscore(x),b=l[i-1]&&xscore(l[i-1]);return'<div class="td"><span><strong>Exam '+(i+1)+": "+s.p+"%</strong><small>"+xday(x)+" · "+s.ok+" of "+x.n+(b?" · "+xdiff(s.p,b.p):"")+"</small>"+bar(s.p,"Exam "+(i+1)+": "+s.p+"%")+'</span><a class="btn" href="#exam-'+x.id+'">Report</a></div>'}).reverse().join("")+"</div>":"");
+}
+function drawXq(x){
+  const v=$("v-quiz"),i=x.a.indexOf("-");if(i<0){xend(x.id);location.hash="#exam-"+x.id;return}
+  const q=bank[x.qs[i]];if(!q){xsave(x.id,{...exs[x.id],a:x.a.slice(0,i)+"0"+x.a.slice(i+1)});return drawXq(xrun())}
+  v.innerHTML='<div class="sheet"><a class="back" href="#exam">Exam menu</a><span class="back clock" id="xclock">'+xclock(x)+'</span><br><small id="xn" tabindex="-1">Question '+(i+1)+" of "+x.n+'</small><div class="bar"><i style="width:'+(i+1)/x.n*100+'%"></i></div><h2>'+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"exam",order(shown,x.id+i,q[1].length))+'<div class="go"><button type="button" class="main" data-x="next"'+(xpick===null?" hidden":"")+">"+(i===x.n-1?"Finish the exam":"Next")+"</button></div></div>";xmark();
+}
+const xmark=()=>$("v-quiz").querySelectorAll(".opts button").forEach(b=>{const c=+b.dataset.o===xpick;b.className=c?"chosen":"";b.setAttribute("aria-pressed",c)});
+function drawXr(x,l){
+  const s=xscore(x),n=l.findIndex(y=>y.id===x.id),b=l[n-1]&&xscore(l[n-1]),Q=questions(),used=xstop(x)-x.start,ans1=x.n-s.no,bad=x.qs.map((k,i)=>[k,x.a[i]]).filter(([k,c])=>bank[k]&&+c!==bank[k][2]),tp={},dp=d=>pct(d.ok,d.n),low=s.d.map((d,i)=>({...d,i})).filter(d=>dp(d)<80).sort((p,q)=>dp(p)-dp(q));
+  bad.forEach(([k,c])=>{if(c!=="-")tp[Q[k].t]=(tp[Q[k].t]||0)+1});const T=Object.entries(tp).sort((p,q)=>q[1]-p[1]).slice(0,5);
+  $("v-quiz").innerHTML='<div class="card pad"><a class="back" href="#exam">All exams</a><h1>'+s.p+"%</h1><p><b>Exam "+(n+1)+": "+s.ok+" of "+x.n+" right.</b> "+(b?s.p===b.p?"The same score as last time. ":Math.abs(s.p-b.p)+(s.p>b.p?" points better than last time. ":" points lower than last time. "):"")+(s.p>=80?"That's at your 80% target.":"Your target is 80%.")+"</p>"+(s.no?"<p>"+several(s.no,"question")+" had no answer, and counted as wrong.</p>":"")+
+    '<div class="st"><div><b>'+mins(used/1000)+"</b>of 2 hours used</div><div><b>"+(ans1?Math.round(used/1000/ans1)+" s":"–")+"</b>for each question</div><div><b>"+(x.f??0)+"</b>of "+x.n+" new to you</div></div>"+((x.f??0)<x.n*.9?"<p><small>You had already met some of these questions, so this score may be a little high.</small></p>":"")+XNOTE+"</div>"+
+    '<div class="card pad"><h2>By domain</h2>'+s.d.map((d,i)=>'<div class="dom"><b>'+DOM[i]+"</b><br><small>"+WT[i]+"% of the exam</small>"+bar(dp(d),DOM[i]+": "+dp(d)+"%")+"<small>"+dp(d)+"% · "+d.ok+" of "+d.n+(b?" · "+xdiff(dp(d),dp(b.d[i])):"")+"</small></div>").join("")+
+    (low.length?"<p><b>Work on "+(low.length>1?"these":"this")+" next:</b></p><p>"+low.slice(0,2).map(d=>'<a class="main" style="margin:0 8px 8px 0" href="#mcq-'+(d.i+1)+'">'+DOM[d.i]+"</a>").join("")+"</p>":"<p><b>Every domain is at 80% or more.</b></p>")+"</div>"+
+    (T.length?'<div class="card pad"><h2>Topics you missed most</h2>'+T.map(([k,m])=>'<div class="td"><span><strong>'+tname(k)+"</strong><small>"+m+" missed</small></span>"+drillBtn(k)+"</div>").join("")+"</div>":"")+
+    (bad.length?'<div class="card pad"><h2>Review what you missed</h2><p>'+(ans1>s.ok?"The ones you got wrong are also in your <a href=\"#revise\">daily revision</a>.":"")+"</p>"+bad.map(([k,c])=>{const q=bank[k];return'<details class="qd"><summary><strong>'+q[0]+"</strong><em>Show</em></summary>"+(q[6]||"")+"<p>"+(c==="-"?"You didn't answer this one.":"You chose: "+q[1][+c]+". "+(q[7]?.[+c]||""))+"</p><p><b>Answer: "+q[1][q[2]]+".</b> "+q[3]+"</p>"+qpic(k)+"</details>"}).join("")+"</div>":'<div class="card pad"><h2>Nothing missed</h2></div>');
+}
+$("v-quiz").addEventListener("click",e=>{
+  if(!location.hash.startsWith("#exam"))return;const b=e.target.closest("button"),d=b?.dataset.x,r=xrun();if(!b)return;
+  if(b.dataset.o&&r&&location.hash==="#exam-run"){xpick=+b.dataset.o;xmark();$("v-quiz").querySelector("[data-x=next]").hidden=false;return}
+  if(!d)return;
+  if(d==="ask"||d==="stay"){xask=d==="ask";drawExam();return}
+  if(d==="end"){xask=false;if(r){xend(r.id);location.hash="#exam-"+r.id}else drawExam();return}
+  if(d==="next"){if(!r){drawExam();return}if(xpick===null)return;const i=r.a.indexOf("-");xsave(r.id,{...exs[r.id],a:r.a.slice(0,i)+xpick+r.a.slice(i+1)});xpick=null;mark();drawExam("run");scrollTo(0,0);$("xn")?.focus({preventScroll:true});return}
+  if(d==="100"||d==="125"){if(!db||r)return drawExam();xpick=null;xask=false;xsave("x"+Date.now().toString(36),xmake(+d));mark();location.hash="#exam-run"}
+});
+setInterval(()=>{
+  if(!ready||!raw.exams||!raw.rev||!raw.misses)return;const late=xlist().filter(x=>!x.end&&xover(x));
+  if(late.length){late.forEach(x=>xend(x.id));if(location.hash==="#exam-run")location.hash="#exam-"+late.at(-1).id;else if(location.hash==="#exam")drawExam();return}
+  const c=$("xclock"),r=c&&xrun();if(r)c.textContent=xclock(r);
+},1000);
 /* Flashcards: every glossary term, and one card for each group of terms that are easy to mix up. Five new ones a day, saved by name. */
 const NEWCARDS=5;let CX=null;
 const CARDS=()=>CX??=[...glossary.map(g=>[g[0].toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36),g[0],g[1]]),...MIX.map(g=>["mix-"+g.i,"How do these differ: "+[...new Set(Object.values(g.m))].map(nice).join(", ")+"?",g.why])];
@@ -2500,7 +2565,7 @@ function deck(){
 function cardDone(id,ok){const s=cd[id],b=ok?s?s.b+1:2:s&&s.b>2?1:0;cd[id]={b,due:ok&&b<6?dayStart(STEP[b]):Date.now(),f:s?.f||now()};put("cards/"+id,cd[id]);mark()}
 /* Three hard questions a day that you haven't answered before today. The same three all day. */
 function scenes(){
-  const a=dayStart(),before=k=>{const h=hi[k]?.h.split(" ");return h?parseInt(h[0],36)*6e4<a-6e4||h.length>4:!!mcq[k]&&(mcq[k].at||0)<a},H=Object.keys(bank).filter(k=>bank[k][8]===2&&bank[k][0].length>99),f=H.filter(k=>!before(k)),d=now();
+  const a=dayStart(),before=k=>{const h=hi[k]?.h.split(" ");return h?parseInt(h[0],36)*6e4<a-6e4||h.length>4:!!mcq[k]&&(mcq[k].at||0)<a},H=Object.keys(bank).filter(k=>bank[k][8]===2&&bank[k][0].length>99&&!HELD.has(k)),f=H.filter(k=>!before(k)),d=now();
   return(f.length<3?H:f).sort((x,y)=>seed(d+x)-seed(d+y)).slice(0,3).map(k=>({k,done:Math.max(hi[k]?.at||0,mcq[k]?.at||0)>=a}));
 }
 const todo=()=>({q:due().length,c:deck().length,s:scenes().filter(x=>!x.done).length});
@@ -2509,8 +2574,8 @@ function drawRevise(){
   const v=$("v-quiz");if(!ready){v.innerHTML='<div class="pad"><h1>Daily revision</h1><p>Loading your progress…</p></div>';return}
   const t=todo(),all=due(),by={},Q=questions();all.forEach(k=>{const x=Q[k].t;by[x]=(by[x]||0)+1});const tp=Object.entries(by).sort((a,b)=>b[1]-a[1]),w1=soon(1),w7=soon(7);
   const l=(a,b,n,h)=>'<div class="td"><span><strong>'+a+"</strong><small>"+b+"</small></span>"+(n?'<a class="btn main" href="'+h+'">Start</a>':"<em>Done</em>")+"</div>";
-  v.innerHTML='<div class="card pad"><a class="back" href="#quiz">All quizzes</a><h1>Daily revision</h1><p>'+(t.q+t.c+t.s?"About "+Math.max(1,Math.round(t.q*.75+t.c*.35+t.s))+" minutes today. A little every day beats one long session.":"All done for today. Well done. Come back tomorrow.")+"</p>"+
-    l("Questions you missed",t.q?several(t.q,"question")+" due":"None due today",t.q,"#review")+l("Flashcards",t.c?several(t.c,"card")+": key terms and definitions":"No more cards today",t.c,"#cards")+l("Short scenarios",3-t.s+" of 3 answered today",t.s,"#drill-today")+"</div>"+
+  v.innerHTML='<div class="card pad"><a class="back" href="#quiz">All quizzes</a><h1>Daily revision</h1><p>'+(t.q+t.c+t.s?"About "+Math.max(1,Math.round(Math.min(t.q,20)*.75+t.c*.35+t.s))+" minutes today. A little every day beats one long session.":"All done for today. Well done. Come back tomorrow.")+"</p>"+
+    l("Questions you missed",t.q?several(t.q,"question")+" due"+(t.q>20?". Do 20 today, and the rest on other days.":""):"None due today",t.q,"#review")+l("Flashcards",t.c?several(t.c,"card")+": key terms and definitions":"No more cards today",t.c,"#cards")+l("Short scenarios",3-t.s+" of 3 answered today",t.s,"#drill-today")+"</div>"+
     (tp.length?'<div class="card pad"><h2>Topics due today</h2>'+tp.slice(0,6).map(([x,n])=>'<div class="td"><span><strong>'+tname(x)+"</strong><small>"+several(n,"question")+" due</small></span>"+drillBtn(x)+"</div>").join("")+(tp.length>6?"<p>Plus "+(tp.length-6)+" more.</p>":"")+"</div>":"")+
     '<div class="card pad"><h2>Coming back</h2><p>'+(w7?w1+" tomorrow, "+w7+" in the next 7 days.":"Nothing is waiting for the next 7 days.")+"</p><p><small>A question you miss comes back the same day. Each time you get it right, the gap grows: 1, 3, 7, 14, then 30 days. Miss it again and the gap gets shorter.</small></p></div>";
 }
@@ -2527,7 +2592,7 @@ $("v-quiz").addEventListener("click",e=>{
   if(c==="show")fc.open=true;else{const first=fc.l.indexOf(id)===fc.i;cardDone(id,c==="yes");if(c==="yes"){if(first)fc.ok++}else fc.l.push(id);fc.i++;fc.open=false}
   drawCards();scrollTo(0,0);$("cf")?.focus({preventScroll:true});
 });
-const quizView=()=>location.hash.startsWith("#write")||location.hash==="#cards"?0:location.hash==="#revise"?drawRevise():location.hash==="#review"?rv?0:drawReview():drawQuiz(+location.hash.split("-")[1]||0);
+const quizView=()=>location.hash.startsWith("#write")||location.hash==="#cards"||location.hash.startsWith("#exam")?0:location.hash==="#revise"?drawRevise():location.hash==="#review"?rv?0:drawReview():drawQuiz(+location.hash.split("-")[1]||0);
 function drawReview(){
   const v=$("v-quiz"),head='<div class="sheet"><a class="back" href="#quiz">All quizzes</a><br>';
   if(!rv){const n=due().length,w=waiting();v.innerHTML=head+"<h1>My mistakes</h1><p>"+(n?n+(n===1?" question is":" questions are")+" ready to review.":w?"Nothing to review today.":"No mistakes waiting. Questions you get wrong in any quiz will appear here.")+(w?" "+w+" more will come back later.":"")+"</p><p>Each time you get a question right, it waits longer: 1, 3, 7, 14, then 30 days. After that it leaves the list.</p>"+(n?'<button type="button" class="main" data-r="go">Start review</button>':"")+"</div>";return}
@@ -2552,7 +2617,7 @@ function levelOf(d){
 const rnd=l=>l[Math.floor(Math.random()*l.length)];let since=0;
 /* What comes next: after a miss, an easier question on the same idea. Every fourth question, one you missed before that is due again. Otherwise a new one at your level, more often from heavier and weaker domains. */
 function autoNext(){
-  const Q=questions(),S=stats().S,free=k=>!recent.includes(k),B=Object.keys(bank).filter(k=>(!mt||bank[k][4]===mt-1)&&free(k)),fresh=l=>{const u=l.filter(k=>!S[k]);return u.length?rnd(u):[...l].sort((a,b)=>S[a].at-S[b].at)[0]};
+  const Q=questions(),S=stats().S,free=k=>!recent.includes(k),B=open4().filter(k=>(!mt||bank[k][4]===mt-1)&&free(k)),fresh=l=>{const u=l.filter(k=>!S[k]);return u.length?rnd(u):[...l].sort((a,b)=>S[a].at-S[b].at)[0]};
   const p=mq?.c!=null&&mq.c!==find(mq.k).q[2]&&(mq.n||0)<2?mq.k:null;
   if(p){const v=bank[p]?.[8]??1,same=B.filter(k=>Q[k].t===Q[p].t),les=B.filter(k=>Q[k].l===Q[p].l),low=l=>{for(let i=v-1;i>=0;i--){const x=l.filter(k=>bank[k][8]===i);if(x.length)return x}return[]},c=[low(same),low(les),same.filter(k=>bank[k][8]===v)].find(x=>x.length);if(c){since++;const k=fresh(c);return{k,c:null,n:(mq.n||0)+1,why:bank[k][8]<v?"easy":"same"}}}
   if(++since>3){const r=due().filter(k=>free(k)&&(!mt||Q[k].d===mt-1));if(r.length){since=0;return{k:r[0],c:null,why:"again"}}}
@@ -2570,7 +2635,7 @@ const qpic=(k,fold)=>{const p=PIC[PQ[k]];if(!p)return"";const n=p[0].split("-")[
 const showPic=(box,k)=>{box.querySelector(".qp")?.remove();(box.querySelector(".also")||box.querySelector(".why")).insertAdjacentHTML("afterend",qpic(k))};
 const explain=(box,q)=>{if(q[7])box.querySelector(".why").insertAdjacentHTML("afterend",'<div class="also"><h3>Why not the others?</h3><ul>'+q[1].map((o,j)=>j===q[2]?"":"<li><b>"+o+":</b> "+q[7][j]+"</li>").join("")+"</ul></div>")};
 /* Quiz questions join the mix only once that quiz is finished, so its first score stays honest. */
-const pool=()=>{const l=Object.keys(bank).map(k=>[k,bank[k][4],bank[k][8]]);quizzes.filter(over).forEach(z=>z.qs.forEach((q,i)=>{if(!q[5])l.push(["l"+z.id+"q"+(i+1),q[4]??QD[z.id]??-1])}));return l};
+const pool=()=>{const l=open4().map(k=>[k,bank[k][4],bank[k][8]]);quizzes.filter(over).forEach(z=>z.qs.forEach((q,i)=>{if(!q[5])l.push(["l"+z.id+"q"+(i+1),q[4]??QD[z.id]??-1])}));return l};
 function nextMcq(){
   if(mf?.id==="today"){const l=scenes(),u=l.filter(x=>!x.done);mf.left=u.length;mq={k:(u[0]||l[0]).k,c:null};return}
   if(mf){const Q=questions(),S=stats().S,p=pool().map(([k])=>k);let l=p.filter(k=>mf.hit(Q[k]));if(!l.length)l=p.filter(k=>Q[k].l===mf.l);if(!l.length)l=p;
@@ -2595,8 +2660,8 @@ function paintMcq(){
   explain(v,q);showPic(v,mq.k);v.querySelector(".tp")?.remove();(v.querySelector(".qp")||v.querySelector(".also")||v.querySelector(".why")).insertAdjacentHTML("afterend",'<p class="tp"><small>Topic: '+tname(questions()[mq.k].t)+(mq.lv?". "+mq.lv:"")+"</small></p>");v.querySelector("[data-m=show]").hidden=true;const nb=v.querySelector("[data-m=next]");nb.hidden=false;if(mq.nx?.n)nb.textContent=mq.nx.why==="easy"?"Try an easier one":"Try one more like this";v.querySelector(".act").hidden=false;
 }
 function scoreMcq(){
-  const e=$("mscore");if(!e)return;const all=Object.keys(bank),tried=all.filter(k=>mcq[k]).length,sum=(names,at)=>names.slice(1).map((n,i)=>{let s=0,o=0;all.forEach(k=>{if(bank[k][at]===i&&mcq[k]){s+=mcq[k].seen||0;o+=mcq[k].ok||0}});return'<div class="dom"><b>'+n+"</b> · "+(s?Math.round(o/s*100)+"% right":"not tried yet")+'<div class="bar"><i style="width:'+(s?o/s*100:0)+'%"></i></div></div>'}).join(""),n=due().length;
-  e.innerHTML="<h2>Your practice</h2><p>"+(run1.n?"This session: <b>"+run1.ok+" of "+run1.n+"</b> right. ":"Stop whenever you like. Every answer is saved. ")+"You've tried "+tried+" of "+all.length+" practice questions.</p><h3 style=\"margin-top:20px\">By level</h3>"+sum(LEVELS,8)+'<h3 style="margin-top:20px">By topic</h3>'+sum(TOPICS,4)+'<p><a href="#review">My mistakes</a>: '+(n?n+" ready to review":"none due")+'</p><p><a href="#weak">My weaknesses</a></p><small>Claude wrote these questions at CC level for practice. They are not real ISC2 exam questions.</small>';
+  const e=$("mscore");if(!e)return;const all=open4(),tried=all.filter(k=>mcq[k]).length,sum=(names,at)=>names.slice(1).map((n,i)=>{let s=0,o=0;all.forEach(k=>{if(bank[k][at]===i&&mcq[k]){s+=mcq[k].seen||0;o+=mcq[k].ok||0}});return'<div class="dom"><b>'+n+"</b> · "+(s?Math.round(o/s*100)+"% right":"not tried yet")+'<div class="bar"><i style="width:'+(s?o/s*100:0)+'%"></i></div></div>'}).join(""),n=due().length;
+  e.innerHTML="<h2>Your practice</h2><p>"+(run1.n?"This session: <b>"+run1.ok+" of "+run1.n+"</b> right. ":"Stop whenever you like. Every answer is saved. ")+"You've tried "+tried+" of "+all.length+" practice questions. "+(Object.keys(bank).length-all.length)+" more are saved for the <a href=\"#exam\">full exam</a>.</p><h3 style=\"margin-top:20px\">By level</h3>"+sum(LEVELS,8)+'<h3 style="margin-top:20px">By topic</h3>'+sum(TOPICS,4)+'<p><a href="#review">My mistakes</a>: '+(n?n+" ready to review":"none due")+'</p><p><a href="#weak">My weaknesses</a></p><small>Claude wrote these questions at CC level for practice. They are not real ISC2 exam questions.</small>';
 }
 $("v-mcq").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -3257,6 +3322,7 @@ function attempts(n){
 function stats(){
   const Q=questions(),S={},quiz={},t={},g=MIX.map(()=>({n:0,ok:0,mix:0,open:0,w:{}})),perDay={};
   for(const id in ans){const m=id.match(/^l(\d+)(?:r(\d+))?q(\d+)$/),c=ans[id]?.choice,k=m&&"l"+m[1]+"q"+m[3];if(!m||!Number.isInteger(c)||!Q[k])continue;(quiz[k]??=[]).push({c,at:ans[id].at||0})}
+  xdone().forEach(x=>x.qs.forEach((k,i)=>{if(Q[k]&&x.a[i]!=="-")(quiz[k]??=[]).push({c:+x.a[i],at:xstop(x),x:1})}));
   const count=(ms)=>{const d=day(new Date(ms));perDay[d]=(perDay[d]||0)+1};
   for(const k in Q){
     const x=Q[k];if(x.z&&running(x.z))continue;
@@ -3264,12 +3330,12 @@ function stats(){
     let at=-1,ok=false;if(h.length){at=hi[k].at??Date.now();ok=h.at(-1)[2]==="1"}
     if(m?.seen&&(m.at||0)>at){at=m.at||0;ok=!!m.last}
     if(a.length&&a.at(-1).at>at){at=a.at(-1).at;ok=right(a.at(-1).c)}
-    h.forEach(e=>count(parseInt(e[0],36)*6e4));if(!h.length){if(m?.seen&&m.at)count(m.at);a.forEach(e=>e.at&&count(e.at))}
+    h.forEach(e=>count(parseInt(e[0],36)*6e4));if(!h.length&&m?.seen&&m.at)count(m.at);a.forEach(e=>e.at&&(e.x||!h.length)&&count(e.at));
     if(at<0)continue;
     const other=h.filter(e=>e[3]!=="m"&&e[2]==="0").length,bad=Math.max(h.filter(e=>e[2]==="0").length,(m?.seen||0)-(m?.ok||0)+other,a.filter(e=>!right(e.c)).length);
     S[k]={ok,bad,at};const u=t[x.t]??={t:x.t,l:x.l,n:0,ok:0,bad:0,qs:0,twice:[]};u.n++;if(ok)u.ok++;u.bad+=bad;if(bad)u.qs++;if(bad>1)u.twice.push(k);
     if(x.g){const y=g[x.g.i],r=term(x.g,x.q[1][x.q[2]]);let mixed=0;y.n++;if(ok)y.ok++;
-      (h.length?h.filter(e=>e[1]!=="-").map(e=>+e[1]):a.map(e=>e.c)).forEach(c=>{const w=c!==x.q[2]&&term(x.g,x.q[1][c]);if(w){y.mix++;mixed=1;const p=[w,r].sort().join("|");y.w[p]=(y.w[p]||0)+1}});if(mixed&&!ok)y.open++}
+      (h.length?[...h.filter(e=>e[1]!=="-").map(e=>+e[1]),...a.filter(e=>e.x).map(e=>e.c)]:a.map(e=>e.c)).forEach(c=>{const w=c!==x.q[2]&&term(x.g,x.q[1][c]);if(w){y.mix++;mixed=1;const p=[w,r].sort().join("|");y.w[p]=(y.w[p]||0)+1}});if(mixed&&!ok)y.open++}
   }
   const T=Object.values(t).map(u=>({...u,p:Math.round(u.ok/u.n*100),s:(u.ok+1)/(u.n+2)}));
   /* Weak: two or more questions missed, or one missed twice, and still under 80% on the latest answers. One slip isn't a weakness. */
@@ -3313,7 +3379,7 @@ function drawProgress(v){
     (next.length?"<p><b>"+(low.length?"Work on these next:":"Practise these next:")+"</b></p><p>"+next.map(x=>'<a class="main" style="margin:0 8px 8px 0" href="#mcq-'+(x.i+1)+'">'+x.name+"</a>").join("")+"</p>":"")+"</div>"+
     '<div class="card pad"><h2>Course so far</h2><div class="st">'+tile(done+"%","of the course done")+tile(L+"/"+lessons.length,"lessons")+tile(fin.length+"/"+qz.length,"quizzes")+tile(s.tried.toLocaleString("en"),"questions tried")+tile((s.total-s.tried).toLocaleString("en"),"questions left")+tile(mins(all),"study time")+tile(qp===null?"–":qp+"%","average quiz score")+tile(seen?pct(okn,seen)+"%":"–","MCQ answers right")+tile(s.mix.length+s.weak.length,s.mix.length+s.weak.length===1?"weak area":"weak areas")+"</div><p><small>Course done is the average of lessons, quizzes and questions tried. Study time has been counted since 24 December 2026.</small></p></div>"+
     '<div class="card pad"><h2>Last 7 days</h2>'+weekBars("Questions answered",qd,"questions")+"<p><small>"+cmp(span(qd,0,7),span(qd,7,14),x=>x+(x===1?" question":" questions"))+".</small></p>"+weekBars("Minutes studied",d=>Math.round(sec(d)/60),"minutes")+"<p><small>"+cmp(span(sec,0,7),span(sec,7,14),mins)+".</small></p></div>"+
-    '<div class="card pad"><h2>Mock exams</h2>'+mk.map((a,i)=>'<div class="td"><span><strong>Mock exam '+(i+1)+"</strong><small>"+(a.length?a.map((x,j)=>"Try "+(j+1)+": "+x.p+"%"+(x.a<50?" ("+x.a+" answered)":"")).join(" · "):"Not finished yet")+'</small></span><a class="btn" href="#quiz-'+(23+i)+'">Open</a></div>').join("")+"</div>"+
+    '<div class="card pad"><h2>Exams</h2>'+(xdone().length?xdone().map((x,i)=>'<div class="td"><span><strong>Full exam '+(i+1)+"</strong><small>"+xday(x)+": "+xscore(x).p+'%</small></span><a class="btn" href="#exam-'+x.id+'">Report</a></div>').slice(-5).join(""):'<div class="td"><span><strong>Full exam</strong><small>Not tried yet</small></span><a class="btn" href="#exam">Open</a></div>')+mk.map((a,i)=>'<div class="td"><span><strong>Mock exam '+(i+1)+"</strong><small>"+(a.length?a.map((x,j)=>"Try "+(j+1)+": "+x.p+"%"+(x.a<50?" ("+x.a+" answered)":"")).join(" · "):"Not finished yet")+'</small></span><a class="btn" href="#quiz-'+(23+i)+'">Open</a></div>').join("")+"</div>"+
     '<div class="card pad"><h2>Weakest topics</h2>'+(s.low.length?s.low.map(u=>tline(u,1)).join(""):"<p>None yet. A topic appears here after 3 answers with fewer than 80% right.</p>")+'<p><a href="#weak">My Cybersecurity Weaknesses</a></p></div><div class="card pad"><h2>Strongest topics</h2>'+(s.high.length?s.high.map(u=>tline(u)).join(""):"<p>None yet. A topic appears here after 5 answers with 80% or more right.</p>")+"</div>";
 }
 const TOP=10;
@@ -3360,12 +3426,12 @@ $("weeks").addEventListener("change",async e=>{
 
 function route(){
   let h=location.hash.slice(1)||"read";if(h==="lesson")h="lessons";
-  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",progress:"path",weak:"path",drill:"mcq",sync:"sync",review:"quiz",revise:"quiz",cards:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
+  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",progress:"path",weak:"path",drill:"mcq",sync:"sync",review:"quiz",revise:"quiz",cards:"quiz",exam:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
   for(const x of["read","lessons","quiz","mcq","path","sync"])$("v-"+x).hidden=x!==tab;
   document.querySelectorAll("#tabs a").forEach(l=>l.hash==="#"+tab?l.setAttribute("aria-current","page"):l.removeAttribute("aria-current"));
   if(tab==="read"){drawChips();drawFeed()}
   if(tab==="lessons")a==="glossary"?drawGlossary():a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):a==="pictures"?drawPics():a==="incidents"||a==="incident"?drawIncs(a==="incident"):drawLessons(a==="lesson"?+n:0);
-  if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else if(a==="cards"){fc=null;drawCards()}else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
+  if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else if(a==="cards"){fc=null;drawCards()}else if(a==="exam"){xpick=null;xask=false;drawExam(n)}else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
   if(tab==="mcq"){const f=a==="drill"?drill(h.slice(6)):null;if(f?.id!==mf?.id)mq=null;mf=f;if(a==="mcq"&&TOPICS[+n]&&+n){mt=+n;ml=-1;mq=null}if(mq?.c!=null)mq=null;drawMcq()}
   if(tab==="path")drawPath();
   if(tab==="sync"){$("copied").textContent=$("merged").textContent="";$("code-out").hidden=true}
@@ -3375,7 +3441,7 @@ addEventListener("hashchange",route);
 document.addEventListener("input",e=>{if(e.target.matches("textarea"))draft[e.target.id]=e.target.value});
 /* Sync: a text code carries progress between the online and offline versions. Newest change wins. */
 const raw={},int=x=>Number.isInteger(x)&&x>=0&&x<100,str=x=>typeof x==="string"&&x.length<20000;
-const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},written:{text:str,shown:x=>x===!!x,pts:int},cases:{pick:int},labs:{steps:x=>Number.isInteger(x)&&x>=0&&x<4096},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},rev:{b:int,due:x=>Number.isFinite(x)&&x>=0},cards:{b:int,due:x=>Number.isFinite(x)&&x>=0,f:x=>/^\d{4}-\d\d-\d\d$/.test(x)},hist:{h:x=>/^([0-9a-z]{1,9}\.[-\d]\.[01]\.[a-z]( |$)){1,5}$/.test(x)},time:{s:x=>Number.isInteger(x)&&x>=0&&x<=86400},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
+const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},written:{text:str,shown:x=>x===!!x,pts:int},cases:{pick:int},labs:{steps:x=>Number.isInteger(x)&&x>=0&&x<4096},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},exams:{n:x=>x===100||x===125,start:x=>Number.isFinite(x)&&x>=0,end:x=>Number.isFinite(x)&&x>=0,q:x=>typeof x==="string"&&XQ.test(x),a:x=>typeof x==="string"&&/^[-0-3]{100,125}$/.test(x),f:x=>Number.isInteger(x)&&x>=0&&x<126},rev:{b:int,due:x=>Number.isFinite(x)&&x>=0},cards:{b:int,due:x=>Number.isFinite(x)&&x>=0,f:x=>/^\d{4}-\d\d-\d\d$/.test(x)},hist:{h:x=>/^([0-9a-z]{1,9}\.[-\d]\.[01]\.[a-z]( |$)){1,5}$/.test(x)},time:{s:x=>Number.isInteger(x)&&x>=0&&x<=86400},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
 const pack=o=>{let s="";for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return"CC1:"+btoa(s)};
 const unpack=t=>{t=(t.replace(/\s+/g,"").match(/CC1:[\w+/]+=*/)||[])[0];if(!t)throw 0;return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))};
 /* Automatic sync for the GitHub page: progress.json in the owner's private repo. Needs https, so the offline file doesn't use it. */
@@ -3502,9 +3568,11 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   on("misses",o=>{const n=due().length;misses=o;if(due().length!==n&&!$("v-quiz").hidden&&!busy()&&(location.hash==="#quiz"||location.hash==="#review"&&!rv))quizView()});
   on("rev",o=>{const n=due().length;sch=o;if(due().length!==n&&!$("v-quiz").hidden&&!busy()&&(location.hash==="#quiz"||location.hash==="#review"&&!rv))quizView()});
   on("cards",o=>{cd=o;if(location.hash==="#cards"&&!$("v-quiz").hidden&&(!fc||!fc.i&&!fc.open)){fc=null;setTimeout(()=>{if(!fc&&location.hash==="#cards")drawCards()})}});
+  on("exams",o=>{const s=x=>Object.keys(x).sort().map(k=>k+x[k].end+x[k].a).join(),same=s(o)===s(exs);exs=o;if(!same&&!$("v-quiz").hidden&&(location.hash==="#quiz"||location.hash.startsWith("#exam")))route()});
   on("mocks",o=>{const s=x=>Object.keys(x).sort().map(k=>k+x[k].start+"/"+x[k].run).join(),same=s(o)===s(mocks);mocks=o;if(same||$("v-quiz").hidden||busy())return;const n=+location.hash.split("-")[1]||0;if(n)qi[n]=null;quizView()});
   on("answers",o=>{
     const key=x=>Object.keys(x).sort().map(k=>k+":"+x[k].choice+x[k].text+x[k].feedback).join("|"),same=key(o)===key(ans);ans=o;
+    if(!$("v-quiz").hidden&&location.hash.startsWith("#exam")&&!$("v-quiz").querySelector(".sheet,.card"))drawExam(location.hash.split("-")[1]);
     if(same||$("v-quiz").hidden||busy())return;
     const n=+location.hash.split("-")[1]||0;if(n&&qi[n]===0)qi[n]=null;quizView()});
   syncNow();
