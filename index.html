@@ -1904,18 +1904,21 @@ document.addEventListener("input",e=>{if(e.target.matches("textarea"))draft[e.ta
 const raw={},int=x=>Number.isInteger(x)&&x>=0&&x<100,str=x=>typeof x==="string"&&x.length<20000;
 const shape={ticks:{done:x=>x===!!x},answers:{choice:x=>x===null||int(x),correct:x=>x===!!x,text:str,feedback:str},posts:{got:x=>x===!!x,saved:x=>x===!!x,pick:int},days:{active:x=>x===!!x},lessons:{step:int,done:x=>x===!!x},mcq:{seen:int,ok:int,last:x=>x===!!x},misses:{hits:int,due:x=>Number.isFinite(x)&&x>=0},mocks:{start:x=>Number.isFinite(x)&&x>=0,run:int},asks:{on:x=>/^[\w-]{1,20}$/.test(x),q:str,a:str}};
 const pack=o=>{let s="";for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return"CC1:"+btoa(s)};
-const unpack=t=>{t=t.replace(/\s+/g,"");if(!t.startsWith("CC1:"))throw 0;return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))};
+const unpack=t=>{t=(t.replace(/\s+/g,"").match(/CC1:[\w+/]+=*/)||[])[0];if(!t)throw 0;return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0))))};
 $("where").textContent=OFFLINE?"This is your backup for when there is no internet. Progress is saved in this browser, on this device. Once you're back online, copy the code below and paste it into the Sync screen of your main online page.":"This is your main version, and it already syncs between your iPhone and PC. You only need this screen after studying offline: paste the offline code under “Bring in here”.";
 $("copy").onclick=async()=>{
   if(!ready){$("copied").textContent="Your progress hasn't loaded yet.";return}
   const o=$("code-out");o.value=pack(raw);o.hidden=false;
-  try{await navigator.clipboard.writeText(o.value);$("copied").textContent="Copied. Paste it into the other version."}
-  catch{o.focus();o.select();$("copied").textContent="Select all of the code above and copy it."}
+  o.focus();o.setSelectionRange(0,o.value.length);let ok=false;
+  try{ok=document.execCommand("copy")}catch{}
+  if(!ok)try{await navigator.clipboard.writeText(o.value);ok=true}catch{}
+  const size=o.value.length.toLocaleString("en")+" characters";
+  $("copied").textContent=ok?"Copied: "+size+". Paste it into the other version.":"Your browser blocked copying. Press and hold inside the box, tap Select All, then Copy. The code has "+size+" and starts with CC1:";
 };
 $("merge").onclick=async()=>{
   const m=$("merged"),b=$("merge");let o;
   if(!db||!ready){m.textContent="Progress can't be saved here right now.";return}
-  try{o=unpack($("code-in").value);if(!o||typeof o!=="object")throw 0}catch{m.textContent="That code isn't complete. Copy the whole code and paste it again.";return}
+  try{o=unpack($("code-in").value);if(!o||typeof o!=="object")throw 0}catch{const t=$("code-in").value.replace(/\s+/g,"");m.textContent=!t?"Paste your code in the box first.":!t.includes("CC1:")?"That isn't the whole progress code: it should start with CC1: and yours starts with “"+t.slice(0,12)+"”. In the other version, open Sync and tap Copy again.":"Part of the code is missing. "+t.length.toLocaleString("en")+" characters arrived. Compare that with the number shown where you copied it, then copy it again.";return}
   const todo=[];
   for(const c in shape)for(const [id,v] of Object.entries(o[c]||{})){
     if(!/^[\w-]{1,40}$/.test(id)||!v||typeof v!=="object")continue;
