@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CC study offline</title>
+<title>CC Study Path</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111%22%2F%3E%3Cpath%20d%3D%22M32%208%2053%2015v16c0%2013-8.500%2021-21%2026C19.500%2052%2011%2044%2011%2031V15z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M19%2041h9v-8h9v-8h9%22%20fill%3D%22none%22%20stroke%3D%22%23ff4a1c%22%20stroke-width%3D%226.500%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1411);--ground:light-dark(#efebe8,#0e0a08);--ink:light-dark(#111,#f6efec);--mute:light-dark(#5a5552,#b9aca6);--line:light-dark(#dcd7d4,#3b302b);--soft:light-dark(#f5f2f0,#2a201c);--hot:#ff4a1c;--link:light-dark(#b32b06,#ff8a68);--ok:light-dark(#0b6b3a,#6fd79d)}
@@ -16,7 +17,8 @@ p{margin:10px 0}a{color:var(--link)}small{font-size:14px;color:var(--mute)}
 ol,ul{padding-left:22px;margin:10px 0}li{margin:8px 0}
 header{background:var(--hot);color:#111;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
 header div{max-width:680px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header b{font:800 24px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif}header span{font-weight:700;font-size:15px;text-align:right;flex:1}header a{color:#111;font-weight:700;padding:10px 0 10px 4px}
+header .logo{width:36px;height:36px;flex:none}header b{white-space:nowrap;font:800 24px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif}header span{font-weight:700;font-size:15px;text-align:right;flex:1}header a{color:#111;font-weight:700;padding:10px 0 10px 4px}
+@media(max-width:520px){header div{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px}header .logo{width:42px;height:42px;grid-row:1/3}header b{align-self:end}header span{grid-area:2/2;text-align:left;font-size:14px;line-height:1.3}header a{grid-area:1/3/3/4}}
 main{max-width:680px;margin:auto}
 .pad{padding:22px 16px}
 #save{font-size:14px;color:var(--mute);margin:0;padding:10px 16px}
@@ -86,10 +88,11 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 @media print{@page{size:A4;margin:9mm 10mm}:root,:root[data-theme]{color-scheme:light}body{background:#fff;padding:0;font-size:10pt}header,#tabs,#save,.np,.ask,.act{display:none!important}main{max-width:none}.rs{padding:0;min-height:0;break-after:page}.rs:last-child{break-after:auto}.rs+.rs{border:0}.rs h1{font-size:22pt}.rs>small{font-size:9pt}.rs .cols{columns:2;column-gap:7mm}.rs h2{font-size:14pt;margin:9pt 0 2pt;break-after:avoid}.rs section{break-inside:avoid}.rs .cols{margin-top:8pt}.rs section:first-child h2{margin-top:0}.rs table{font-size:10.2pt;line-height:1.3}.rs th,.rs td{padding:2pt 5pt 2pt 0}.rs tr{break-inside:avoid}}
 </style>
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="CC study">
+<meta name="apple-mobile-web-app-title" content="CC Study">
+<link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
-<header><div><b>CC offline</b><span id="streak">Read a post to start your streak</span><a href="#sync">Sync</a></div></header>
+<header><div><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111"/><path d="M32 8 53 15v16c0 13-8.500 21-21 26C19.500 52 11 44 11 31V15z" fill="#fff"/><path d="M19 41h9v-8h9v-8h9" fill="none" stroke="#ff4a1c" stroke-width="6.500" stroke-linejoin="round" stroke-linecap="round"/></svg><b>CC Study Path</b><span id="streak">Read a post to start your streak</span><a href="#sync">Sync</a></div></header>
 <p id="save" role="status">Loading your progress…</p>
 
 <main id="v-read"><div id="chips" class="chips" role="group" aria-label="Topics"></div><div id="feed"></div></main>
