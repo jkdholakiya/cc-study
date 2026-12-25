@@ -98,6 +98,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 .tk{border-top:1px solid var(--line);padding:4px 0 10px}.dy .tk label{border:0;padding:8px 0;min-height:44px}.tb{padding-left:34px;overflow-wrap:anywhere}.tb p,.tb ul{margin:0 0 8px}.tb ul{padding-left:18px}.tb details{margin-left:-34px}.tb dt{margin-top:8px}.tb dd{margin:0}.tb a,.tb li{line-height:1.7}
 .story{background:var(--soft,rgba(127,127,127,.12));padding:14px 16px;border-radius:6px;margin:12px 0}.story p{margin:6px 0 0}.note{border:2px solid var(--ink);border-radius:6px;padding:12px 16px;font-size:1.1em}.note small{display:block;margin-bottom:4px}.qk{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}.qk h2{margin-top:6px}#listen{float:right;margin:0 0 0 12px;min-height:44px}#ltext>details{margin-bottom:14px}#ltext .story+details summary strong::after{content:" +"}#ltext .story+details[open] summary strong::after{content:" \2212"}
 .scene{font-size:1.2em;line-height:1.5}
+.hi{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:1.05rem;font-weight:400;line-height:1.75}.nohi .hi{display:none}.hbtn{float:right;margin:0 0 0 8px;min-height:44px}.hbtn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 </style>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="CC Study">
@@ -2473,7 +2474,7 @@ A shop owner laughs: "Pay for security? Nobody has ever attacked me!" Asha asks 
 Rahul wants to work in security. "I must forget telecom and start from zero," he says. Asha disagrees. Why?|He already knows networks, tickets and customers. Many beginners don't. He only needs to add security.|Start from what you know, and add security to it.;Pass CC first. Then choose one certificate for your path.;A small lab and one written page give you a story for interviews.|Your telecom years are your advantage, not lost time.
 The support team loves its new AI helper. Rahul pastes a customer's full record into a public AI tool to write a nicer email. The email is great. What is the problem?|Private data left the company. The tool may keep it, and the customer never agreed.|Treat AI like any other system: it has data, users, risks and an owner.;Bad training data gives bad answers. Hidden instructions can trick it.;Give an AI agent few rights, and let people decide on important steps.|Never give an AI more data or power than you would give a new employee.
 Asha sits in the exam. Question 40 is hard. "I'll guess and come back later," she thinks. What has she forgotten?|She can't go back. Each answer is final, so choose the best one now and move on.|You get 100 to 125 questions in two hours, with no way back.;You must reach question 100, so watch the clock.;Bring two IDs that are in date. The name must match your booking.|Read slowly, choose once, and move on.`.split("\n").map(l=>{const [q,a,s,n]=l.split("|");return{q,a,s:s.split(";"),n}});
-const shortHTML=x=>"<ul>"+x.s.map(y=>"<li>"+y+"</li>").join("")+"</ul>",noteHTML=x=>'<p class="note"><small>Remember one thing</small><b>'+x.n+"</b></p>";
+const shortHTML=x=>"<ul>"+x.s.map(y=>"<li>"+y+"</li>").join("")+"</ul>",noteHTML=x=>'<p class="note"><small>Remember one thing</small><b>'+x.n+"</b>"+hiHTML("n"+(NT.indexOf(x)+1))+"</p>";
 /* Quick check: one question from the bank about this screen, easiest first. It counts like any other MCQ. Screens without their own topic borrow a close one. */
 const NEAR={"1-2":"1-1","3-4":"3-5","10-2":"10-1"},PICK={"1-5":"a67","3-2":"a87","5-1":"b2","15-5":"e4","23-2":"a32","23-3":"b67"};let lq=null;
 const logMcq=(k,o,ok,p=mcq[k]||{})=>{mcq[k]={seen:Math.min((p.seen||0)+1,99),ok:Math.min((p.ok||0)+(ok?1:0),99),last:ok};put("mcq/"+k,mcq[k]);rec(k,o,ok,"m");mark();review(k,ok)};
@@ -2486,7 +2487,7 @@ function quickHTML(id){
 const voice=window.speechSynthesis;let talk=0,turn=0;
 const hush=()=>{talk=0;voice?.cancel();const b=$("listen");if(b){b.textContent="Listen";b.setAttribute("aria-pressed","false")}};
 function speak(){
-  if(talk)return hush();const c=$("ltext").cloneNode(true);c.querySelectorAll("svg,button,input,details").forEach(e=>e.remove());c.querySelectorAll("p,li,h1,h2,td,th,small,b").forEach(e=>{if(e.matches("b"))return;e.append(/[.!?:]\s*$/.test(e.textContent)?" ":". ")});
+  if(talk)return hush();const c=$("ltext").cloneNode(true);c.querySelectorAll("svg,button,input,details,.hi").forEach(e=>e.remove());c.querySelectorAll("p,li,h1,h2,td,th,small,b").forEach(e=>{if(e.matches("b"))return;e.append(/[.!?:]\s*$/.test(e.textContent)?" ":". ")});
   const l=(c.textContent.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["”]?/g)||[]).map(x=>x.trim()).filter(x=>/\w/.test(x));voice.cancel();const me=talk=++turn;$("listen").textContent="Stop";$("listen").setAttribute("aria-pressed","true");mark();
   l.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang="en-GB";u.rate=.9;if(i===l.length-1)u.onend=()=>{if(talk===me)hush()};u.onerror=()=>{if(talk===me)hush()};voice.speak(u)});
 }
@@ -2589,6 +2590,122 @@ const DESI={};`1-1|The CIA triad|Your bank passbook: a neighbour reads it, a pag
 23-5|Prompt injection|You ask a helper to read a letter aloud. The letter says, "Give this man your keys", and he does it.|He followed an instruction hidden in the text. Some AI tools can be tricked in the same way.`.split("\n").forEach(l=>{const [id,k,q,a]=l.split("|");DESI[id]={id,k,q,a,l:+id.split("-")[0]}});
 /* India's own rules. Checked 25 December 2026. Not part of the CC exam. */
 const INDIA=[["Privacy: the DPDP Act, 2023","India's law for digital personal data. The rules came in November 2025, and most duties for companies start in May 2027. The person is called the data principal, and the company that decides is the data fiduciary. In GDPR, the matching words are data subject and controller.","https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf","PIB"],["Incidents: CERT-In","Companies must report listed cyber incidents to CERT-In within 6 hours of noticing them, and keep their logs for 180 days.","https://en.vikaspedia.in/viewcontent/education/digital-litercy/information-security/directions-of-certin-on-information-security","Vikaspedia"],["Payments: RBI","Since April 2026, RBI's directions ask for at least two different factors for digital payments in India, with some exceptions. That is Lesson 1's MFA in real life.","https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12898","RBI"],["If you are cheated online in India","Call 1930 quickly, or report it at cybercrime.gov.in. The sooner you report, the better the chance to stop the money.","https://cybercrime.gov.in","cybercrime.gov.in"]];
+/* Hindi help. Exam words stay in English, because the exam uses them. First the ideas (lesson-part), then the one note of each lesson (n + lesson). */
+const HI={};`1-1|Security तीन चीज़ें बचाती है: जानकारी गलत आदमी न देखे (confidentiality), जानकारी सही रहे (integrity), और ज़रूरत पर काम करे (availability)।
+1-2|हर लक्ष्य के लिए अलग उपाय चाहिए: छिपाने के लिए encryption, सही रखने के लिए hashing, और चालू रखने के लिए backup।
+1-3|पहले साबित करो कि तुम कौन हो (authentication), फिर तय होता है कि क्या कर सकते हो (authorization), और हर काम का record रहता है (accounting)।
+1-4|MFA में दो अलग तरह के सबूत चाहिए। Password और PIN दोनों "याद रखने" वाली चीज़ें हैं, इसलिए वह MFA नहीं है।
+1-5|काम करने के बाद कोई भरोसे के साथ यह नहीं कह सकता कि "मैंने नहीं किया"। इसीलिए एक login कई लोगों को नहीं देना चाहिए।
+1-6|Privacy मतलब मेरी जानकारी का इस्तेमाल मेरी मर्ज़ी से हो। Data चोरी न हो, तब भी privacy टूट सकती है।
+2-1|Asset मतलब कीमती चीज़, threat मतलब जो नुकसान कर सकता है, vulnerability मतलब कमज़ोरी। तीनों मिलें तो risk बनता है।
+2-2|हर risk के लिए दो सवाल पूछो: होने की संभावना कितनी है (likelihood), और नुकसान कितना होगा (impact)?
+2-3|Qualitative मतलब अंदाज़े से: कम, मध्यम, ज़्यादा। Quantitative मतलब numbers से, अक्सर रुपयों में।
+2-4|चार रास्ते हैं: काम ही मत करो (avoid), risk कम करो (mitigate), नुकसान का बोझ बाँटो (transfer), या जानकर मान लो (accept)।
+2-5|Company अपने लक्ष्य के लिए कितना risk लेने को तैयार है, यह risk appetite है। यह फैसला बड़े अधिकारी करते हैं, IT team नहीं।
+2-6|Risk का काम एक बार में खत्म नहीं होता। पहचानो, जाँचो, कदम उठाओ, नज़र रखो, और फिर से शुरू करो।
+3-1|Governance दिशा देता है, ज़िम्मेदारी तय करता है और नतीजा जाँचता है। रोज़ का काम दूसरे लोग करते हैं।
+3-2|कानून आप पर लागू है तो मानना ही पड़ेगा। Company का नियम कानून से सख्त हो सकता है, ढीला नहीं।
+3-3|Framework एक तैयार और भरोसेमंद तरीका है। सब कुछ शुरू से बनाने की ज़रूरत नहीं, उसे अपनी company के हिसाब से ढाल लो।
+3-4|Policy बताती है क्या और क्यों, standard सटीक नियम देता है, procedure कदम बताता है, और guideline सिर्फ़ सलाह है।
+3-5|ऊपर कानून है, फिर policy, फिर standard, फिर procedure। हर स्तर ऊपर वाले को और साफ़ बनाता है।
+4-1|जो भी चीज़ risk को कम करे, वह control है: ताला, password, या कोई नियम।
+4-2|System करे तो technical, नियम या training हो तो administrative, और जिसे छू सकें, जैसे दीवार या ताला, वह physical।
+4-3|Prevent रोकता है, detect पकड़ता है, deter डराकर दूर रखता है, और correct बाद में ठीक करता है।
+4-4|ISC2 के नियमों का क्रम याद रखो: पहले समाज, फिर ईमानदारी, फिर client या employer, और फिर अपना पेशा।
+4-5|Due diligence मतलब पहले जाँच-पड़ताल करना। Due care मतलब समझदार आदमी की तरह सही कदम उठाना।
+5-1|Governance दिशा देता है, risk बताता है कि क्या गलत हो सकता है, और compliance दिखाता है कि हम नियम मान रहे हैं।
+5-2|मुसीबत में भी सबसे ज़रूरी काम चलता रहे, चाहे कम सुविधा के साथ। यही business continuity है।
+5-3|BIA से पता चलता है कि कौन सा काम सबसे ज़रूरी है और वह कितनी देर बंद रह सकता है।
+5-4|जिस plan को कभी आज़माया नहीं, उस पर भरोसा मत करो। Tabletop में सिर्फ़ बातचीत होती है, full interruption में असली system बंद होता है।
+6-1|Continuity मतलब काम चलता रहे। Disaster recovery मतलब IT system और data वापस लाना।
+6-2|RTO मतलब कितनी जल्दी वापस चालू होना है। RPO मतलब कितना data खोना मंज़ूर है।
+6-3|Full में सब कुछ। Incremental में पिछले किसी भी backup के बाद के बदलाव। Differential में पिछले full के बाद के सारे बदलाव।
+6-4|Redundancy मतलब एक चीज़ खराब हो तो दूसरी तैयार हो। लेकिन RAID backup नहीं है: delete की हुई file हर disk से जाती है।
+7-1|Phishing नकली message है जो डर या जल्दी दिखाकर आपसे गलती करवाता है।
+7-2|Pretexting मतलब झूठी कहानी बनाकर भरोसा जीतना, जैसे "मैं IT support से हूँ"।
+7-3|कोई जल्दी करवाए तो रुको। फिर अपने जाने-पहचाने number से खुद जाँचो, और report करो।
+7-4|हर जगह एक ही password मत रखो। एक जगह से चोरी हुआ तो चोर उसे बाकी सब जगह भी आज़माएगा।
+7-5|Security culture मतलब अच्छी आदत, जो लोग बिना किसी की निगरानी के भी निभाते हैं।
+8-1|वही चीज़ नापो जिससे कोई फैसला लेने में मदद मिले। सिर्फ़ बड़ा number काम का नहीं होता।
+8-2|KPI बताता है कि काम कितना अच्छा चल रहा है। KRI पहले से चेतावनी देता है कि खतरा बढ़ रहा है।
+8-3|एक नाप यह है कि पता चलने में कितना समय लगा। दूसरा यह कि पता चलने के बाद कदम उठाने में कितना लगा।
+8-4|Report पढ़ने वाले के हिसाब से बनाओ। बड़े अधिकारी को business पर असर बताओ, 400 कमज़ोरियों की list नहीं।
+9-1|नौकरी शुरू हो तो access दो, बीच-बीच में जाँचो, और नौकरी छूटते ही access हटा दो।
+9-2|विभाग बदलने पर नया access मिलता है, पर पुराना कोई नहीं हटाता। धीरे-धीरे बहुत ज़्यादा access जमा हो जाता है।
+9-3|जितना काम के लिए ज़रूरी है, उतना ही access दो। यह शक की बात नहीं, नुकसान कम रखने की बात है।
+9-4|बड़ा काम दो या ज़्यादा लोगों में बाँटो, ताकि कोई अकेला धोखा न दे सके।
+9-5|Programs और machines के भी account होते हैं। हर account का एक ज़िम्मेदार मालिक होना चाहिए।
+10-1|DAC में मालिक तय करता है, MAC में label, RBAC में job role, और ABAC में कई बातें, जैसे जगह, समय और device।
+10-2|RBAC में access इंसान को नहीं, उसके काम (role) को मिलता है। Role बदला तो access भी बदला।
+10-3|Admin account सबसे ताकतवर होता है। इसलिए कम लोग, सीमित समय, MFA और पूरा record।
+10-4|SSO में एक login से कई system खुलते हैं। सुविधा अच्छी है, पर वह एक login चोरी हुआ तो सब खुल जाएगा, इसलिए MFA लगाओ।
+10-5|Mantrap में दो दरवाज़े होते हैं। पहला बंद होने के बाद ही दूसरा खुलता है, ताकि कोई पीछे-पीछे न घुस सके।
+11-1|OSI model में सात layers हैं। हर layer एक काम करती है और फिर अगली layer को दे देती है।
+11-2|TCP पक्का करता है कि सब कुछ पहुँचा। UDP बिना रुके भेजता रहता है, इसलिए तेज़ है: call और streaming के लिए अच्छा।
+11-3|NAT से घर के सारे device बाहर एक ही public address से जाते हैं। अंदर हर device का अपना private address होता है।
+11-4|IP address बताता है कौन सी building है। Port बताता है कौन सा दरवाज़ा, यानी कौन सी service।
+12-1|Firewall पहले सबको रोके, फिर सिर्फ़ ज़रूरी traffic को आने दे। इसे deny by default कहते हैं।
+12-2|IDS सिर्फ़ चेतावनी देता है। IPS चेतावनी भी देता है और रोकता भी है।
+12-3|VPN रास्ते में data को छिपाता है। लेकिन virus वाला laptop VPN से सुरक्षित नहीं हो जाता।
+12-4|Evil twin एक नकली Wi-Fi है, जिसका नाम असली जैसा होता है। नाम देखकर भरोसा मत करो।
+12-5|Smart devices का password तुरंत बदलो, update करो, और उन्हें अलग network में रखो।
+13-1|DDoS में बहुत सारी machines मिलकर service को भर देती हैं। चोरी नहीं होती, पर availability चली जाती है।
+13-2|Network को हिस्सों में बाँटो। एक हिस्सा hack हो तो हमला करने वाला आसानी से दूसरे में न पहुँचे।
+13-3|एक के बाद एक, अलग-अलग तरह की सुरक्षा रखो। एक टूटे तो अगली बचाए।
+13-4|Zero trust मतलब अंदर वाले पर भी सीधा भरोसा नहीं। हर बार, हर request की जाँच।
+14-1|Cloud मतलब दूसरे के computers को service की तरह इस्तेमाल करना, और जितना इस्तेमाल उतना पैसा।
+14-2|IaaS में ज़्यादा काम और ज़्यादा control आपका। PaaS में सिर्फ़ अपना code और data। SaaS में तैयार software।
+14-3|Public सबके लिए, private एक company के लिए, community एक जैसी ज़रूरत वालों के लिए, और hybrid दोनों का मेल।
+14-4|Provider अपनी building और machines की रक्षा करता है। आपका data और किसे access मिले, यह हमेशा आपकी ज़िम्मेदारी है।
+14-5|ज़्यादातर cloud leak provider की गलती से नहीं, customer की गलत setting से होते हैं।
+15-1|Data तीन हाल में होता है: रखा हुआ (at rest), रास्ते में (in transit), और इस्तेमाल में (in use)। तीनों को बचाना है।
+15-2|Masking में data का कुछ हिस्सा छिपा दिया जाता है, जैसे सिर्फ़ आखिरी चार अंक दिखाना।
+15-3|Delete करने के बाद भी जो data बच जाता है, वह data remanence है। बेचने या फेंकने से पहले device को ठीक से साफ़ करो।
+15-4|Public key सबको दे सकते हो, उससे message बंद होता है। Private key सिर्फ़ आपके पास रहती है, वही उसे खोलती है।
+15-5|Hash data का fingerprint है। Data ज़रा भी बदला तो hash बदल जाएगा। Hash से data छिपता नहीं है।
+15-6|चोर आज encrypted data चुराकर रख लेते हैं, ताकि कल quantum computer से खोल सकें।
+16-1|SIEM सारे systems के logs एक जगह लाता है, उन्हें जोड़ता है और alert देता है।
+16-2|Triage मतलब पहले वह alert देखो जिससे सबसे जल्दी, सबसे बड़ा नुकसान हो सकता है।
+16-3|Criminal पैसे के लिए, hacktivist किसी मुद्दे के लिए, और insider गुस्से, लालच या गलती से नुकसान करता है।
+16-4|Trojan काम का app बनकर आता है, पर अंदर से नुकसान करता है। Virus file से जुड़ता है, worm खुद फैलता है।
+16-5|IoC हमला करने वाले का छोड़ा हुआ निशान है, जैसे कोई खराब address या file का hash।
+17-1|पहले फैलने से रोको (contain), फिर कारण हटाओ, system वापस लाओ, और आखिर में सीखो। तैयारी सबसे पहले होती है।
+17-2|सबूत किसके पास, कब और क्यों रहा, इसका पूरा record chain of custody है।
+17-3|जो list में नहीं है, उसे बचा नहीं सकते। इसलिए सारे device, software और data की list रखो।
+17-4|Live system में बदलाव से पहले approval लो, test करो, और वापस जाने का रास्ता तैयार रखो।
+18-1|Test से पहले मालिक से लिखित permission और साफ़ scope लो। अच्छी नीयत काफ़ी नहीं है।
+18-2|Scan कमज़ोरियाँ ढूँढता है। Penetration test permission लेकर उन कमज़ोरियों से अंदर जाने की कोशिश करता है।
+18-3|Red team हमला करती है, blue team बचाव करती है, और purple में दोनों मिलकर सीखते हैं।
+18-4|SAST बिना चलाए code पढ़ता है। DAST चलते हुए app को बाहर से जाँचता है।
+18-5|लोगों की जाँच training और दरवाज़े बेहतर करने के लिए है, किसी को शर्मिंदा करने के लिए नहीं।
+23-2|AI को गलत data से सिखाओगे तो वह गलत जवाब देगा। जानबूझकर ऐसा करना data poisoning है।
+23-3|दुनिया बदलती है, पर model पुराने data पर अटका रहता है। धीरे-धीरे उसकी सटीकता गिरती है: यही model drift है।
+23-4|System पहले सीखता है कि आपके लिए सामान्य क्या है। फिर जो अलग दिखे, उस पर चेतावनी देता है।
+23-5|Prompt injection में छिपे हुए निर्देश AI से वह काम करवा लेते हैं जो उसे नहीं करना चाहिए।
+n1|देखो कि क्या गड़बड़ हुई: किसी ने देख लिया तो confidentiality, बदल गया तो integrity, मिल नहीं रहा तो availability।
+n2|टूटा ताला ठीक कर सकते हो, पर हर चोर को हटा नहीं सकते। इसलिए कमज़ोरी पर काम करो।
+n3|Policy क्यों, standard ठीक-ठीक क्या, procedure कैसे, और guideline सिर्फ़ सलाह।
+n4|सिर्फ़ यह मत पूछो कि यह क्या है। पूछो कि यह क्या करता है: रोकता है, पकड़ता है या ठीक करता है?
+n5|Continuity से business चलता रहता है। लेकिन लोगों की सुरक्षा हमेशा पहले।
+n6|RTO आगे देखता है: वापस आने का समय। RPO पीछे देखता है: कितना data गया।
+n7|कोई message या इंसान जल्दी करवाए, तो रुको और दूसरे तरीके से जाँचो।
+n8|KPI: काम कितना अच्छा चल रहा है? KRI: क्या खतरा बढ़ रहा है?
+n9|सबसे खतरनाक account वह है जिसे सब भूल गए।
+n10|पूछो कि फैसला कौन करता है: मालिक, label, job role या हालात?
+n11|IP address: कौन सी building। Port: कौन सा दरवाज़ा। DNS: पते की किताब।
+n12|IDS smoke alarm है, सिर्फ़ बताता है। IPS sprinkler है, आग रोकता भी है।
+n13|अलग-अलग कमरों वाला जहाज़ एक छेद से नहीं डूबता। Network भी ऐसा ही बनाओ।
+n14|Provider cloud को बचाता है। Cloud में जो आपने रखा है, उसे आप बचाते हो।
+n15|छिपाना है तो encrypt, जाँचना है तो hash, भेजने वाले को साबित करना है तो sign।
+n16|एक निशान से कम पता चलता है। तीन निशान मिलकर पूरी कहानी बताते हैं।
+n17|सफ़ाई से पहले उसे फैलने से रोको।
+n18|पहले permission, फिर test। हमेशा।
+n19|पहले पूछो कि यह किस चीज़ को बचाता है। Brand बाद में देखो।
+n20|जितना खो सकते हो, उसी हिसाब से security रखो।
+n21|Control तब लो जब वह अपने खर्च से ज़्यादा बचाए। और उस एक बहुत बुरे दिन की तैयारी रखो।
+n22|Telecom का आपका अनुभव आपकी ताकत है, बेकार गया समय नहीं।
+n23|AI को उतना ही data और अधिकार दो, जितना किसी नए कर्मचारी को देते।
+n24|ध्यान से पढ़ो, एक बार चुनो, और आगे बढ़ो।`.split("\n").forEach(l=>{const i=l.indexOf("|");HI[l.slice(0,i)]=l.slice(i+1)});
 /* Guess the idea: ten scenes, four ideas. Nothing is saved; it is practice in recognising an idea. Ideas that fit almost any scene, or that are too close, are never offered as wrong answers. */
 const BROAD=new Set("1-1 1-2 1-3 2-1 2-2 3-1 4-1 4-2 4-3 5-1".split(" ")),CLOSE="5-3 16-2|12-1 9-3|5-4 18-5|5-4 18-1|7-4 10-4|12-4 7-1|12-4 7-2|12-4 23-5|16-4 7-1|16-4 7-2|23-5 7-1|23-5 7-2|9-2 7-4|13-4 10-3|1-4 10-5|2-6 5-4|15-2 9-3|1-6 15-2|12-5 14-5".split("|"),near6=(a,b)=>CLOSE.includes(a+" "+b)||CLOSE.includes(b+" "+a);
 let gm=null;const mix6=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -2596,7 +2713,7 @@ const deal6=()=>{const all=Object.values(DESI),own=all.filter(x=>les["l"+x.l]?.d
 function drawGuess(){
   const v=$("v-lessons");gm??=deal6();const r=gm.l[gm.i],top='<div class="sheet"><a class="back" href="#lessons">All lessons</a><br><small>Guess the idea';
   if(!r){v.innerHTML=top+"</small><h1>"+gm.ok+" of "+gm.l.length+" right</h1><p>"+(gm.ok>7?"You see the ideas behind everyday life. That is what exam scenarios ask for.":"Good practice. Open the lessons of the ones you missed, and look at the scene again.")+'</p><div class="go"><button type="button" class="main" data-gm="again">Play again</button></div></div>';return}
-  v.innerHTML=top+" · "+(gm.i+1)+" of "+gm.l.length+(gm.own?" · from lessons you finished":" · from lessons 1 and 2")+'</small><div class="bar"><i style="width:'+(gm.i+1)/gm.l.length*100+'%"></i></div><p class="story scene">'+r.x.q+'</p><h2>Which idea is this?</h2><div class="opts">'+r.o.map((o,i)=>'<button type="button" data-g="'+i+'"'+(gm.c===null?"":' disabled class="'+(o===r.x?"right":i===gm.c?"wrong":"")+'"')+">"+o.k+"</button>").join("")+'</div><p class="why" role="status">'+(gm.c===null?"":"<b>"+(r.o[gm.c]===r.x?"Correct.":"Not yet. It is: "+r.x.k+".")+"</b> "+r.x.a+' <a href="#lesson-'+r.x.l+'">Lesson '+r.x.l+"</a>")+'</p><div class="go"><button type="button" class="main" data-gm="next"'+(gm.c===null?" hidden":"")+">Next</button></div></div>";
+  v.innerHTML=top+" · "+(gm.i+1)+" of "+gm.l.length+(gm.own?" · from lessons you finished":" · from lessons 1 and 2")+'</small><div class="bar"><i style="width:'+(gm.i+1)/gm.l.length*100+'%"></i></div><p class="story scene">'+r.x.q+'</p><h2>Which idea is this?</h2><div class="opts">'+r.o.map((o,i)=>'<button type="button" data-g="'+i+'"'+(gm.c===null?"":' disabled class="'+(o===r.x?"right":i===gm.c?"wrong":"")+'"')+">"+o.k+"</button>").join("")+'</div><p class="why" role="status">'+(gm.c===null?"":"<b>"+(r.o[gm.c]===r.x?"Correct.":"Not yet. It is: "+r.x.k+".")+"</b> "+r.x.a+' <a href="#lesson-'+r.x.l+'">Lesson '+r.x.l+"</a>"+hiHTML(r.x.id))+'</p><div class="go"><button type="button" class="main" data-gm="next"'+(gm.c===null?" hidden":"")+">Next</button></div></div>";
 }
 $("v-lessons").addEventListener("click",e=>{
   if(location.hash!=="#guess"||!gm)return;const b=e.target.closest("[data-g],[data-gm]");if(!b)return;
@@ -2606,17 +2723,19 @@ $("v-lessons").addEventListener("click",e=>{
 function drawIndia(){
   $("v-lessons").innerHTML='<div class="card pad"><a class="back" href="#lessons">All lessons</a><h1>Security in India</h1><p class="tip"><b>Not in the CC exam.</b> The exam is the same in every country. This page is for your work and your daily life.</p>'+INDIA.map(x=>"<h2>"+x[0]+"</h2><p>"+x[1]+' <a href="'+x[2]+'" target="_blank" rel="noopener">Source: '+x[3]+"</a></p>").join("")+"<p><small>Checked on 25 December 2026. Rules change, so open the source before you rely on them.</small></p></div>";
 }
-const desiHTML=id=>{const x=DESI[id];return x?'<section class="story"><small>Picture this</small><p>'+x.q+"</p><p><b>The idea:</b> "+x.a+"</p></section>":""};
+const hiHTML=id=>HI[id]?'<span class="hi" lang="hi">'+HI[id]+"</span>":"",hiOn=()=>pf.hindi?.m!==0,hiBtn=()=>'<button type="button" class="hbtn" data-hi aria-pressed="'+hiOn()+'"><span lang="hi">हिंदी</span></button>',hiSet=()=>{document.body.classList.toggle("nohi",!hiOn());document.querySelectorAll("[data-hi]").forEach(b=>b.setAttribute("aria-pressed",hiOn()))};
+document.addEventListener("click",e=>{if(!e.target.closest("[data-hi]")||!db)return;pf.hindi={m:hiOn()?0:1};put("prefs/hindi",pf.hindi);hiSet()});
+const desiHTML=id=>{const x=DESI[id];return x?'<section class="story"><small>Picture this</small><p>'+x.q+"</p><p><b>The idea:</b> "+x.a+"</p>"+hiHTML(id)+"</section>":""};
 /* All notes on one page: say the note first, then open it. */
 function drawNotes(){
-  $("v-lessons").innerHTML='<div class="card pad"><a class="back" href="#lessons">All lessons</a><h1>One note per lesson</h1><p>Read the title and say what you remember. Then open it and compare.</p>'+lessons.map((l,i)=>'<details class="qd"><summary><strong>'+l.id+". "+l.t+"</strong><em>Show</em></summary>"+shortHTML(NT[i])+noteHTML(NT[i])+'<p><a href="#lesson-'+l.id+'">Open the lesson</a></p></details>').join("")+"</div>";
+  $("v-lessons").innerHTML='<div class="card pad"><a class="back" href="#lessons">All lessons</a>'+hiBtn()+'<h1>One note per lesson</h1><p>Read the title and say what you remember. Then open it and compare.</p>'+lessons.map((l,i)=>'<details class="qd"><summary><strong>'+l.id+". "+l.t+"</strong><em>Show</em></summary>"+shortHTML(NT[i])+noteHTML(NT[i])+'<p><a href="#lesson-'+l.id+'">Open the lesson</a></p></details>').join("")+"</div>";
 }
 function drawLessons(n){
   if(talk)hush();
   const v=$("v-lessons"),l=lessons.find(x=>x.id===n);
   if(!l){v.innerHTML=`<div class="pad"><h1>Lessons</h1><p>One idea per screen: an everyday scene, a picture, a quick check and one note to remember. Tired of reading? Tap Listen.</p></div><a class="row" href="#guess"><span><strong>Guess the idea</strong><small>A game: 10 scenes from Indian daily life. Which security idea is it?</small></span><em>Play</em></a><a class="row" href="#india"><span><strong>Security in India</strong><small>DPDP Act, CERT-In, RBI and the 1930 helpline. Not in the exam</small></span><em>Open</em></a><a class="row" href="#notes"><span><strong>One note per lesson</strong><small>The short version of all ${lessons.length} lessons, on one page</small></span><em>Open</em></a><a class="row" href="#glossary"><span><strong>Glossary</strong><small>${glossary.length} words and abbreviations, searchable</small></span><em>Open</em></a><a class="row" href="#pictures"><span><strong>Picture guide</strong><small>${pics.length} simple diagrams of the ideas that are hard to imagine</small></span><em>Open</em></a><a class="row" href="#sheets"><span><strong>Revision sheets</strong><small>Six one-page summaries to test yourself or print</small></span><em>Open</em></a><a class="row" href="#telecom"><span><strong>Telecom mode</strong><small>${telecom.length} telecom situations: the risk, the controls and four questions each</small></span><em>Open</em></a><a class="row" href="#labs"><span><strong>Labs and simulations</strong><small>${sims.length} simulations on your phone, and ${labs.length} home labs for your PC</small></span><em>Open</em></a><a class="row" href="#cases"><span><strong>Telecom case book</strong><small>${cases.length} stories: what happened, what failed and how to defend</small></span><em>Open</em></a><a class="row" href="#incidents"><span><strong>Incident library</strong><small>${incidents.length} famous attacks and failures, searchable, with a guessing game</small></span><em>Open</em></a><a class="row" href="#companies"><span><strong>Security companies</strong><small>${companies.length} names: what they do, who buys them and who owns them</small></span><em>Open</em></a>`+lessons.map((l,x)=>{const k=les["l"+l.id]||{};return(x===18?`<h2 class="grp">Real world and career</h2>`:x===22?`<h2 class="grp">Before the exam</h2>`:x%2||x>18?"":`<h2 class="grp">Week ${x/2+1}</h2>`)+`<a class="row" href="#lesson-${l.id}"><span><strong>Lesson ${l.id}: ${l.t}</strong><small>${l.m} · ${l.s.length} short parts</small></span><em>${k.done?"Done":k.step?`${k.step+1}/${l.s.length}`:"Start"}</em></a>`}).join("")+`<p class="pad">Week 10 is for revision. Finished everything? Try the <a href="#quiz">mock exams</a>.</p>`;return}
   const i=step[n]??=(les["l"+n]?.done?0:Math.min(les["l"+n]?.step||0,l.s.length-1)),last=i===l.s.length-1,k=`l${n}-${i+1}`;
-  v.innerHTML=`<div class="sheet">${voice?`<button type="button" id="listen" aria-pressed="false">Listen</button>`:""}<a class="back" href="#lessons">All lessons</a><br><small>Lesson ${n}: ${l.t} · part ${i+1} of ${l.s.length}</small><div class="bar"><i style="width:${(i+1)/l.s.length*100}%"></i></div><div id="ltext">${i?"":`<section class="story"><small>The story</small><p>${NT[n-1].q}</p><p><small>Guess now. The answer is at the end of the lesson.</small></p></section><details class="qd"><summary><strong>The whole lesson in 1 minute</strong><em>Show</em></summary>${shortHTML(NT[n-1])}${noteHTML(NT[n-1])}</details>`}<h1>${l.s[i][0]}</h1>${desiHTML(n+"-"+(i+1))}${PIC[n+"-"+(i+1)]?picHTML(PIC[n+"-"+(i+1)],1):""}${l.s[i][1]}${last?`<section class="story"><small>Back to the story</small><p>${NT[n-1].q}</p><p>${NT[n-1].a}</p></section><h2>The lesson in short</h2>${shortHTML(NT[n-1])}${noteHTML(NT[n-1])}`:""}</div>${last?"":quickHTML(n+"-"+(i+1))}<div class="go">${i?`<button type="button" data-d="-1">Back</button>`:""}<button type="button" class="main" data-d="1">${last?(l.to?"Open my path":l.next?"Next lesson":"Take the quiz"):"Next"}</button></div><div class="act" style="margin-top:20px">${askBtn(k)}</div>${askHTML(k)}</div>`;
+  v.innerHTML=`<div class="sheet">${voice?`<button type="button" id="listen" aria-pressed="false">Listen</button>`:""}${hiBtn()}<a class="back" href="#lessons">All lessons</a><br><small>Lesson ${n}: ${l.t} · part ${i+1} of ${l.s.length}</small><div class="bar"><i style="width:${(i+1)/l.s.length*100}%"></i></div><div id="ltext">${i?"":`<section class="story"><small>The story</small><p>${NT[n-1].q}</p><p><small>Guess now. The answer is at the end of the lesson.</small></p></section><details class="qd"><summary><strong>The whole lesson in 1 minute</strong><em>Show</em></summary>${shortHTML(NT[n-1])}${noteHTML(NT[n-1])}</details>`}<h1>${l.s[i][0]}</h1>${desiHTML(n+"-"+(i+1))}${PIC[n+"-"+(i+1)]?picHTML(PIC[n+"-"+(i+1)],1):""}${l.s[i][1]}${last?`<section class="story"><small>Back to the story</small><p>${NT[n-1].q}</p><p>${NT[n-1].a}</p></section><h2>The lesson in short</h2>${shortHTML(NT[n-1])}${noteHTML(NT[n-1])}`:""}</div>${last?"":quickHTML(n+"-"+(i+1))}<div class="go">${i?`<button type="button" data-d="-1">Back</button>`:""}<button type="button" class="main" data-d="1">${last?(l.to?"Open my path":l.next?"Next lesson":"Take the quiz"):"Next"}</button></div><div class="act" style="margin-top:20px">${askBtn(k)}</div>${askHTML(k)}</div>`;
   thread(k);
 }
 $("v-lessons").addEventListener("click",e=>{
@@ -4206,7 +4325,7 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   on("hist",o=>{hi=o;early.splice(0).forEach(a=>rec(...a))});
   on("time",o=>{tm=o});
   on("misses",o=>{const n=due().length;misses=o;if(due().length!==n&&!$("v-quiz").hidden&&!busy()&&(location.hash==="#quiz"||location.hash==="#review"&&!rv))quizView()});
-  const pl6=()=>{if(!$("v-read").hidden)drawToday();if(!$("dash").hidden&&location.hash.startsWith("#day"))drawPath()};on("plan",o=>{const same=JSON.stringify(o)===JSON.stringify(pn);pn=o;if(!same)pl6()});on("prefs",o=>{const same=JSON.stringify(o)===JSON.stringify(pf);pf=o;if(!same)pl6()});
+  const pl6=()=>{if(!$("v-read").hidden)drawToday();if(!$("dash").hidden&&location.hash.startsWith("#day"))drawPath()};on("plan",o=>{const same=JSON.stringify(o)===JSON.stringify(pn);pn=o;if(!same)pl6()});on("prefs",o=>{const same=JSON.stringify(o)===JSON.stringify(pf);pf=o;hiSet();if(!same)pl6()});
   const tel=()=>{if(!$("v-lessons").hidden&&location.hash==="#telecom")drawTelecom(0)};
   on("rev",o=>{tel();const n=due().length;sch=o;if(due().length!==n&&!$("v-quiz").hidden&&!busy()&&(location.hash==="#quiz"||location.hash==="#review"&&!rv))quizView()});
   on("cards",o=>{cd=o;if(location.hash==="#cards"&&!$("v-quiz").hidden&&(!fc||!fc.i&&!fc.open)){fc=null;setTimeout(()=>{if(!fc&&location.hash==="#cards")drawCards()})}});
