@@ -136,6 +136,7 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 .zrp{display:block;width:100%;height:auto;border:2px solid #2b2320;border-radius:8px;margin:12px 0}
 .rtw{margin:14px 0;display:flex;flex-direction:column;gap:5px}.rtw div{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.rtw span{border:2px solid var(--line);border-radius:5px;padding:4px 9px;font-size:14px;line-height:1.3;color:var(--mute)}.rtw .ok,.rtw .up{border-color:var(--ok);color:var(--ink)}.rtw .no,.rtw .sh{border-color:var(--link);border-style:dashed;color:var(--ink)}.rtw .now{background:var(--ink);color:var(--bg);border-color:var(--ink);border-style:solid;font-weight:700}#rtq,.lmx{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;margin-top:6px;border:2px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}.sheet.rtl{min-height:0;padding-bottom:4px}#v-lessons .row[hidden]{display:none}
 .lmp{display:block;width:100%;height:auto;border:2px solid #2b2320;border-radius:8px;margin:12px 0;overflow:hidden}.lme{transition:transform .6s ease-in-out}@media(prefers-reduced-motion:reduce){.lme{transition:none}}#lmpic{scroll-margin-top:12px}.lms{background:#14110f;color:#8ff0b5;border-radius:8px;padding:12px 14px;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.lms small{color:#c9beb5}.lms small:first-child{display:block;margin-bottom:4px}#v-lessons code{overflow-wrap:anywhere}.lmo button[aria-pressed=true]{border-color:var(--ok);border-width:3px}.lmo button[aria-pressed=true]::after{content:" ✓";color:var(--ok);font-weight:700}
+.rfl{border-left:4px solid var(--link);padding:2px 0 4px 14px;margin:16px 0}.rfl p{margin:6px 0}
 </style>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="CC Study">
@@ -5661,14 +5662,14 @@ const rtKeep=()=>{try{rtg&&!rtg.end?localStorage.setItem(RTK,JSON.stringify({t:r
 const rtWall=(g,now)=>{const b=rtBelow(g.t),n=Math.max(...Object.values(b));return'<div class="rtw" role="img" aria-label="'+Object.keys(b).map(k=>RTM[k].n+": "+({ok:"clear",no:"not yet",up:"now clear",sh:"explained"}[g.s[k]]||"not checked")).join(", ")+'">'+[...Array(n+1).keys()].map(d=>"<div>"+Object.keys(b).filter(k=>b[k]===d).map(k=>'<span class="'+(g.s[k]||"")+(k===now?" now":"")+'">'+({ok:"✓ ",up:"✓ ",no:"? ",sh:"• "}[g.s[k]]||"")+RTM[k].n.replace(/ \(.*/,"")+"</span>").join("")+"</div>").join("")+"</div>"};
 function drawRoot(id){
   const v=$("v-lessons"),head='<div class="sheet"><a class="back" href="'+(RTM[id]?'#root">All words':'#lessons">All lessons')+"</a><br>";
-  if(!RTM[id]){rtg=null;let g=null;try{g=JSON.parse(localStorage.getItem(RTK))}catch{}const gap={};Object.values(rtd).forEach(x=>(x.m||"").split(" ").filter(k=>RTM[k]).forEach(k=>gap[k]=(gap[k]||0)+1));const top=Object.keys(gap).filter(k=>gap[k]>1).sort((a,b)=>gap[b]-gap[a]).slice(0,3);
+  if(!RTM[id]){rtg=null;rfBack="";let g=null;try{g=JSON.parse(localStorage.getItem(RTK))}catch{}const gap={};Object.values(rtd).forEach(x=>(x.m||"").split(" ").filter(k=>RTM[k]).forEach(k=>gap[k]=(gap[k]||0)+1));const top=Object.keys(gap).filter(k=>gap[k]>1).sort((a,b)=>gap[b]-gap[a]).slice(0,3);
     v.innerHTML=head.replace('"sheet"','"sheet rtl"')+'<small>For words that don\'t become clear</small><h1>The root finder</h1><p>Often, a word isn\'t hard. <b>One small idea below it is missing.</b> Tap a word. I ask tiny questions, go down until I find the missing idea, and then we climb up again.</p>'+(RTM[g?.t]?'<div class="go"><a class="btn main" href="#root-'+g.t+'">Go on: '+RTM[g.t].n+"</a></div>":"")+(top.length?'<p class="note"><small>These were missing more than once</small><b>'+top.map(k=>RTM[k].n).join(", ")+"</b></p>":"")+'<label for="rtq">Find a word</label><input id="rtq" type="search" autocomplete="off" placeholder="For example: signature"><p role="status" id="rtn"></p></div>'+
       RTX.map(h=>'<h2 class="grp">'+h.h+"</h2>"+h.w.map(w=>{const s=rtd[w.id],n=Object.keys(rtBelow(w.id)).length-1;return'<a class="row" data-rw="'+w.n.toLowerCase()+'" href="#root-'+w.id+'"><span><strong>'+w.n+"</strong><small>"+(n?several(n,"idea")+" below it":"A basic idea")+"</small></span><em>"+(s?s.ok?"Clear":"Again":"Check")+"</em></a>"}).join("")).join("");return}
   if(rtg?.t!==id)rtg=rtLoad(id);const g=rtg,T=RTM[id],st=rtNow(g);
   if(!st){
     const miss=Object.keys(g.s).filter(k=>g.s[k]!=="ok"),sh=miss.filter(k=>g.s[k]==="sh"),depth=rtBelow(id),deep=Object.keys(g.s).filter(k=>g.s[k]!=="ok"&&RTM[k].p.every(p=>g.s[p]==="ok"||!g.s[p])).sort((a,b)=>depth[b]-depth[a])[0];
     if(!g.end){g.end=true;rtd[id]={ok:!miss.length,m:miss.slice(0,20).join(" ")};put("roots/"+id,rtd[id]);mark();rtKeep()}
-    v.innerHTML=head+"<h1>"+(miss.length?T.n+": back at the top":"You know this one")+"</h1>"+rtWall(g)+(miss.length?'<p>The root was: <b>'+RTM[deep].n+"</b>."+(miss.length>1?" From there, you climbed up "+several(miss.length-1,"step")+".":"")+"</p>":"<p>You answered it at the first try. If it still feels unclear, read the explanation, or check an idea below it.</p>")+'<p class="note"><small>'+T.n+"</small>"+T.e+'</p><p class="story">'+T.x+"</p>"+(sh.length?"<p>Look at these again tomorrow: <b>"+sh.map(k=>RTM[k].n).join(", ")+"</b>.</p>":"")+"<h2>Now say it</h2><p>Explain <b>"+T.n+"</b> aloud, in one sentence, with your own example.</p>"+'<div class="go"><a class="btn main" href="#root">Another word</a><button type="button" data-rt="again">Check it again</button></div><p>'+(T.p.length?"Below it: "+T.p.map(p=>'<a href="#root-'+p+'">'+RTM[p].n+"</a>").join(", ")+". ":"")+'<a href="#chat-'+T.l+'">Lesson '+T.l+" as a chat</a></p></div>";return}
+    v.innerHTML=head+"<h1>"+(miss.length?T.n+": back at the top":"You know this one")+"</h1>"+rtWall(g)+(miss.length?'<p>The root was: <b>'+RTM[deep].n+"</b>."+(miss.length>1?" From there, you climbed up "+several(miss.length-1,"step")+".":"")+"</p>":"<p>You answered it at the first try. If it still feels unclear, read the explanation, or check an idea below it.</p>")+'<p class="note"><small>'+T.n+"</small>"+T.e+'</p><p class="story">'+T.x+"</p>"+(sh.length?"<p>Look at these again tomorrow: <b>"+sh.map(k=>RTM[k].n).join(", ")+"</b>.</p>":"")+"<h2>Now say it</h2><p>Explain <b>"+T.n+"</b> aloud, in one sentence, with your own example.</p>"+'<div class="go" style="flex-wrap:wrap">'+(rfBack?'<a class="btn main" href="'+rfBack+'">Back to your questions</a>':"")+'<a class="btn'+(rfBack?"":" main")+'" href="#root">Another word</a><button type="button" data-rt="again">Check it again</button></div><p>'+(T.p.length?"Below it: "+T.p.map(p=>'<a href="#root-'+p+'">'+RTM[p].n+"</a>").join(", ")+". ":"")+'<a href="#chat-'+T.l+'">Lesson '+T.l+" as a chat</a></p></div>";return}
   const [k,how]=st,w=RTM[k],up=how==="tell",ask='<div class="opts">'+(g.m[k]??=mix6([0,1,2])).map(j=>'<button type="button" data-ro="'+j+'">'+w.o[j]+"</button>").join("");
   v.innerHTML=head+"<small>"+(k===id&&!g.s[k]?"Your word: ":up?"Going up: ":"Going down: ")+"<b>"+w.n+"</b></small>"+rtWall(g,k)+(g.f?'<p role="status">'+g.f+"</p>":"")+
     (up&&!g.w?"<h1>"+w.n+"</h1><p>"+w.e+'</p><p class="story">'+w.x+'</p><div class="go"><button type="button" class="main" data-rt="try">Now ask me again</button></div>':
@@ -5827,7 +5828,7 @@ function paintQ(z,i){
   const v=$("v-quiz"),q=z.qs[i],c=pick(z.id,i);
   const pk="l"+z.id+"q"+(i+1);if(q[5]){paintOrder(q,c);if(c!==null)showPic(v,pk);v.querySelector("[data-next]").hidden=c===null;return}
   if(z.cat==="mock")v.querySelectorAll(".opts button").forEach(b=>{const j=+b.dataset.o;b.className=j===c?"chosen":"";b.setAttribute("aria-pressed",j===c)});
-  else{paint(v,c,q[2],q[3],q[1]);if(c!==null)showPic(v,pk)}
+  else{paint(v,c,q[2],q[3],q[1]);if(c!==null)showPic(v,pk);rfShow(v,pk,c)}
   v.querySelector("[data-next]").hidden=c===null;
 }
 /* Spaced revision. A missed question comes back the same day, then 1, 3, 7, 14 and 30 days after each right answer. b = right answers so far (6 = finished). Missing it again starts over, but one you had known for a week skips the 1-day step.
@@ -5960,7 +5961,7 @@ $("v-quiz").addEventListener("click",e=>{
   if(r==="go")rv={l:due().slice(0,20),i:0,ok:0};else if(r==="next")rv.i++;else if(r==="end")rv=null;
   if(r){drawReview();scrollTo(0,0);return}
   if(b.dataset.o&&rv){const k=rv.l[rv.i],{q}=find(k),o=+b.dataset.o,ok=o===q[2];if(ok)rv.ok++;
-    paint($("v-quiz"),o,q[2],q[3],q[1]);explain($("v-quiz"),q);showPic($("v-quiz"),rv.l[rv.i]);$("v-quiz").querySelector("[data-r=next]").hidden=false;mark();
+    paint($("v-quiz"),o,q[2],q[3],q[1]);explain($("v-quiz"),q);showPic($("v-quiz"),rv.l[rv.i]);rfShow($("v-quiz"),rv.l[rv.i],o);$("v-quiz").querySelector("[data-r=next]").hidden=false;mark();
     rec(k,o,ok,"r");
     review(k,ok)}
 });
@@ -6012,7 +6013,7 @@ function drawMcq(){
 }
 function paintMcq(){
   const v=$("v-mcq"),{q}=find(mq.k);paint(v,mq.c,q[2],q[3],q[1]);if(mq.c<0)v.querySelector(".why").textContent="The answer is "+q[1][q[2]]+". "+q[3];
-  explain(v,q);showPic(v,mq.k);v.querySelector(".tp")?.remove();(v.querySelector(".qp")||v.querySelector(".also")||v.querySelector(".why")).insertAdjacentHTML("afterend",'<p class="tp"><small>Topic: '+tname(questions()[mq.k].t)+(mq.lv?". "+mq.lv:"")+"</small></p>");v.querySelector("[data-m=show]").hidden=true;const nb=v.querySelector("[data-m=next]");nb.hidden=false;if(mq.nx?.n)nb.textContent=mq.nx.why==="easy"?"Try an easier one":"Try one more like this";v.querySelector(".act").hidden=false;
+  explain(v,q);showPic(v,mq.k);v.querySelector(".tp")?.remove();(v.querySelector(".qp")||v.querySelector(".also")||v.querySelector(".why")).insertAdjacentHTML("afterend",'<p class="tp"><small>Topic: '+tname(questions()[mq.k].t)+(mq.lv?". "+mq.lv:"")+"</small></p>");rfShow(v,mq.k,mq.c);v.querySelector("[data-m=show]").hidden=true;const nb=v.querySelector("[data-m=next]");nb.hidden=false;if(mq.nx?.n)nb.textContent=mq.nx.why==="easy"?"Try an easier one":"Try one more like this";v.querySelector(".act").hidden=false;
 }
 function scoreMcq(){
   const e=$("mscore");if(!e)return;const all=open4(),tried=all.filter(k=>mcq[k]).length,sum=(names,at)=>names.slice(1).map((n,i)=>{let s=0,o=0;all.forEach(k=>{if(bank[k][at]===i&&mcq[k]){s+=mcq[k].seen||0;o+=mcq[k].ok||0}});return'<div class="dom"><b>'+n+"</b> · "+(s?Math.round(o/s*100)+"% right":"not tried yet")+'<div class="bar"><i style="width:'+(s?o/s*100:0)+'%"></i></div></div>'}).join(""),n=due().length;
@@ -6332,7 +6333,7 @@ function drawFive(){
   if(g.i===0){const p=PIC[g.p];v.innerHTML=bar("1. One picture")+"<h1>"+p[1]+"</h1>"+picHTML(p,1)+go("next","I've got it")}
   else if(g.i===1){const x=fvTel(g.l).find(y=>y.i===g.t);v.innerHTML=bar("2. One telecom example")+"<h1>"+x.t+"</h1><p>"+x.s+"</p>"+(g.o?"<h2>What helps</h2>"+dots(x.p)+"<p><small>A practice story, not a real company.</small></p>"+go("next","Go to the cards"):'<p class="story">What would you do? Think for ten seconds.</p>'+go("open","Show what helps"))}
   else if(g.i<2+nc){const c=CARDS().find(y=>y[0]===g.c[g.i-2]);v.innerHTML=bar("3. Card "+(g.i-1)+" of "+nc)+'<h2 id="fvc" tabindex="-1">'+c[1]+"</h2>"+(g.o?'<p class="fb">'+c[2]+'</p><div class="go"><button type="button" data-fv="no">Not yet</button><button type="button" class="main" data-fv="yes">I knew it</button></div></div>':"<p>Say the meaning first, in your own words.</p>"+go("open","Turn the card"))}
-  else{const j=g.i-2-nc,k=g.q[j],{q}=find(k),c=g.m["c"+j];v.innerHTML=bar("4. Question "+(j+1)+" of 3")+"<h2>"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"five",order(g.m,"p"+j,q[1].length))+'<div class="go"><button type="button" class="main" data-fv="next"'+(c==null?" hidden":"")+">"+(j<2?"Next question":"Finish")+"</button></div></div>";if(c!=null)paint(v,c,q[2],q[3],q[1])}
+  else{const j=g.i-2-nc,k=g.q[j],{q}=find(k),c=g.m["c"+j];v.innerHTML=bar("4. Question "+(j+1)+" of 3")+"<h2>"+q[0]+"</h2>"+(q[6]||"")+optHTML(q[1],"five",order(g.m,"p"+j,q[1].length))+'<div class="go"><button type="button" class="main" data-fv="next"'+(c==null?" hidden":"")+">"+(j<2?"Next question":"Finish")+"</button></div></div>";if(c!=null){paint(v,c,q[2],q[3],q[1]);rfShow(v,k,c)}}
 }
 $("v-lessons").addEventListener("click",e=>{
   if(location.hash!=="#five"||!fvg)return;const b=e.target.closest("[data-fv],.opts [data-o]");if(!b||b.disabled)return;const g=fvg,V=$("v-lessons"),f=b.dataset.fv,nc=g.c.length;
@@ -6970,6 +6971,17 @@ function questions(){
     if(!q[5])MIX.forEach(g=>{const r=term(g,q[1][q[2]]);if(r&&q[1].some((c,j)=>j!==q[2]&&term(g,c)))x.g=g});o[k]=x};
   for(const k in bank)add(k,bank[k]);quizzes.forEach(z=>z.qs.forEach((q,i)=>add("l"+z.id+"q"+(i+1),q,z)));return QX=o;
 }
+/* After a wrong answer: which basic idea to look at. RFP: lesson part (see PQ and TN) to a word in the root finder, or to an idea in From zero. Where one part has several ideas, RFA looks at the right choice first.
+   A part that isn't here leads to its lesson as a chat. If the two choices are easy to mix up (MIX), the difference is shown too. */
+const RFP=Object.fromEntries("1-1:zero-2 1-3:authz 1-4:mfa 1-5:nonrep 2-1:risk 2-2:risk 2-4:control 2-5:residual 2-8:vuln 3-5:standard 4-2:control 4-3:control 5-2:bcp 5-3:bia 5-4:bcp 6-1:dr 6-2:rto 6-3:backup 6-4:dr 6-8:avail 6-9:backup 6-10:rto 9-2:least 9-3:least 9-4:sod 10-1:rbac 10-3:least 10-4:sso 10-8:mfa 11-3:nat 11-4:port 11-6:ip 11-9:dns 12-1:firewall 12-2:ids 12-3:vpn 13-2:vlan 13-4:zero 13-9:vlan 14-1:cloud 14-2:iaas 14-3:cloud 14-4:shared 15-1:encrypt 15-4:asym 15-5:sign 15-8:salt 15-9:cert 15-11:hash 16-1:siem 16-2:incident 16-4:malware 16-6:malware 17-1:ir 17-4:change 17-6:patch 18-6:vuln".split(" ").map(x=>x.split(":"))),
+RFA={"1-1":[[/^(a |the )?confidentiality/i,"conf"],[/^(an? |the )?integrity/i,"integ"],[/^(an? |the )?availability/i,"avail"]],"1-3":[[/^identification/i,"ident"],[/^authentication/i,"authn"],[/^account/i,"account"]],"2-1":[[/^an? threat$|^threat$/i,"threat"],[/^an? vulnerability$|^vulnerability$/i,"vuln"]],"3-5":[[/^(an? )?policy$/i,"policy"]],"6-2":[[/\brpo\b|recovery point/i,"rpo"]],"10-1":[[/^mac\b|mandatory/i,"mac"],[/\bdac\b|discretionary|\babac\b|attribute/i,"authz"]],"11-9":[[/dhcp/i,"ip"]],"13-1":[[/d?dos\b|denial|flood/i,"ddos"]],"13-2":[[/dmz|screened/i,"dmz"]],"15-4":[[/^symmetric/i,"sym"]],"16-6":[[/ransom/i,"ransom"]]};
+let rfBack="";
+const rfIdea=k=>{const x=questions()[k];if(!x||x.q[5])return null;const p=PQ[k],a=RFA[p]?.find(y=>y[0].test(x.q[1][x.q[2]]))?.[1]||RFP[p];return!a?{h:"chat-"+x.l,n:lessons[x.l-1]?.t,l:x.l}:a.startsWith("zero-")?{h:a,n:ZR[a.slice(5)-1].n}:{h:"root-"+a,n:RTM[a].n}};
+const rfShow=(box,k,c)=>{
+  box.querySelector(".rfl")?.remove();const x=questions()[k],y=x&&rfIdea(k),w=box.querySelector(".why");if(!y||!w||c==null||c===x.q[2])return;
+  let m="";for(const g of c<0?[]:MIX){const r=term(g,x.q[1][x.q[2]]),o=term(g,x.q[1][c]);if(r&&o&&r!==o){const two=g.why.split(/(?<=\.) /).filter(z=>[r,o].some(u=>z.toLowerCase().startsWith(u+":")));m="<p><b>Mixed up: "+nice(o)+" and "+nice(r)+".</b> "+(two.length===2?two.join(" "):g.why)+"</p>";break}}
+  w.insertAdjacentHTML("afterend",'<div class="rfl">'+m+(y.l?'<p>This belongs to lesson '+y.l+': <b>'+y.n+'</b>.</p><a class="btn" href="#'+y.h+'">Learn it as a chat</a>':"<p>Is this idea clear: <b>"+y.n.replace(/\?$/,"")+'</b>?</p><a class="btn" href="#'+y.h+'">'+(y.h[0]==="z"?"See it in the shop":"Find what's missing")+"</a>")+"</div>")};
+document.addEventListener("click",e=>{if(e.target.closest(".rfl a"))rfBack=location.hash});
 const tname=t=>t[0]==="L"?"Smaller topics in lesson "+t.slice(1):TN[t];
 /* Mocks: one score per finished attempt. A mock that is still running stays out of everything, so it gives nothing away. */
 const running=z=>z.cat==="mock"&&!!mocks["m"+z.id]?.start&&!over(z);
@@ -7239,9 +7251,9 @@ function drawToday(){
   const x=nextDay(),n=DAYS.filter(dayDone).length,d=todo(),t=now(),wd=new Date(Date.now()).getDay(),cw=curWeek();
   const sx=stats(),wk1=sx.mix[0]?["m"+sx.mix[0].i,drill("m"+sx.mix[0].i).name]:sx.weak[0]?[sx.weak[0].t,tname(sx.weak[0].t)]:null,wk=weeks.filter(w=>w[0]<=t).length,start=new Date(weeks[0][0]+"T12:00"),gap=n-Math.max(0,wk-1)*6;
   const plan=!x?"All 60 days of the plan are done.":!wk?"Your 10-week plan starts on "+start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+". You can start early.":gap<0?"The calendar is "+-gap+(gap===-1?" day":" days")+" ahead of you. That's fine: keep the order and move the exam date if you need to.":"You're on plan. "+n+" of 60 days done.";
-  const line=(a,b,c)=>'<div class="td"><span><strong>'+a+"</strong><small>"+b+"</small></span>"+c+"</div>";
+  const z0=ZR.some((_,i)=>!zrd["s"+(i+1)])?zrNext():0,line=(a,b,c)=>'<div class="td"><span><strong>'+a+"</strong><small>"+b+"</small></span>"+c+"</div>";
   e.innerHTML='<article class="card pad"><h2>Today</h2><p>'+plan+"</p>"+
-    (x?line(x.t,"Week "+x.w+", "+(x.check?"weekly check":"day "+x.d)+" · "+(pn[x.id]?.t?shownTasks(x).filter(y=>pn[x.id].t>>y[0]&1).length+" of "+shownTasks(x).length+" done":shownTasks(x).length+" steps, about "+mday()+" minutes"),'<a class="btn main" id="tgo" href="#day">'+(pn[x.id]?.t?"Continue":"Start")+"</a>"):line("Book your exam","Check that you're ready first",'<a class="btn main" id="tgo" href="#ready">Check</a>'))+
+    (z0?line("First the basics","From zero, idea "+z0+" of 12: "+ZR[z0-1].n,'<a class="btn main" id="zgo" href="#zero-'+z0+'">'+(z0>1?"Go on":"Start")+"</a>"):"")+(x?line(x.t,"Week "+x.w+", "+(x.check?"weekly check":"day "+x.d)+" · "+(pn[x.id]?.t?shownTasks(x).filter(y=>pn[x.id].t>>y[0]&1).length+" of "+shownTasks(x).length+" done":shownTasks(x).length+" steps, about "+mday()+" minutes"),'<a class="btn'+(z0?"":" main")+'" id="tgo" href="#day">'+(pn[x.id]?.t?"Continue":"Start")+"</a>"):line("Book your exam","Check that you're ready first",'<a class="btn main" id="tgo" href="#ready">Check</a>'))+
     fvLine(line)+
     line("Daily revision",d.q+d.c+d.s?[d.q&&several(d.q,"missed question"),d.c&&several(d.c,"flashcard"),d.s&&several(d.s,"scenario")].filter(Boolean).join(", "):"All done for today",d.q+d.c+d.s?'<a class="btn" href="#revise">Revise</a>':"<em>Done</em>")+
     (y=>line("Game for today",y.g[1]+". "+y.why,'<a class="btn" href="#'+y.g[0]+'">'+y.g[3]+"</a>"))(gToday(sx))+
@@ -7404,7 +7416,7 @@ if(!OFFLINE)(async()=>{try{ask=window.claude?.use?await window.claude.use("sampl
   on("time",o=>{tm=o});
   on("living",o=>{const a=JSON.stringify(lmd);lmd=o;if(a!==JSON.stringify(o)&&!$("v-lessons").hidden&&location.hash==="#living"&&document.activeElement?.id!=="lmx")drawLiving()});
   on("roots",o=>{const a=JSON.stringify(rtd);rtd=o;if(a!==JSON.stringify(o)&&!$("v-lessons").hidden&&location.hash==="#root"&&!$("rtq")?.value)drawRoot()});
-  on("base",o=>{const a=JSON.stringify(zrd);zrd=o;if(a!==JSON.stringify(o)&&!$("v-lessons").hidden&&location.hash==="#zero")drawZero(0)});
+  on("base",o=>{const a=JSON.stringify(zrd);zrd=o;if(a!==JSON.stringify(o)&&!$("v-lessons").hidden&&location.hash==="#zero")drawZero(0);if(a!==JSON.stringify(o)&&!$("v-read").hidden)drawToday()});
   on("five",o=>{const a=JSON.stringify(fvd);fvd=o;if(a!==JSON.stringify(o)&&!$("v-read").hidden)drawToday()});
   on("chats",o=>{const a=JSON.stringify(cvc);cvc=o;if(a===JSON.stringify(o)||$("v-lessons").hidden)return;if(cvg&&!cvg.t&&location.hash==="#chat-"+cvg.n){cvg=null;drawChat(+location.hash.split("-")[1]);cvBack()}});
   on("sketch",o=>{const a=JSON.stringify(skc);skc=o;if(skw?.w)skc["l"+skw.n]={d:skw.d,at:Date.now()};if(a===JSON.stringify(o)||$("v-lessons").hidden)return;if(location.hash==="#sketch"&&scrollY<80)drawSketch(0);else if(skw&&location.hash==="#sketch-"+skw.n&&!skw.w&&!skw.u.length){skw.d=o["l"+skw.n]?.d||"";skPen()}});
