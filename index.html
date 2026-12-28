@@ -140,6 +140,8 @@ summary::-webkit-details-marker{display:none}summary strong{display:block;line-h
 .wts button{border-radius:14px 14px 14px 3px}.wts .fine{border-color:var(--ok)}.wts .bad{border-color:var(--hot);border-width:3px}
 .dws{width:100%;height:auto;display:block;margin:12px 0}.dwl{list-style:none;padding:0;margin:0}.dwl li{padding:10px 0 10px 12px;border-left:3px solid var(--line);margin:0 0 6px}.dwl .dwn{border-color:var(--link);border-left-width:5px}
 #lnext{display:block;text-align:center;margin-top:12px}.lhelp{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 0;scrollbar-width:none}.lhelp>*{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--line);border-radius:22px;font-size:15px;color:var(--ink);background:var(--bg);text-decoration:none}
+.chs .cho{font-size:17px;margin:10px 0}.chc{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);break-inside:avoid}.chc>span{font-size:26px;line-height:1.2;width:32px;flex:none;text-align:center}.chc>div{min-width:0;flex:1}.chc>div>b{font-size:18px}.chc p{margin:2px 0}.chc small{color:var(--mute);font-size:14px}.cha:focus{outline:none}.chs [data-chu]{min-height:44px;padding:8px 16px;margin-top:4px}.chs th{width:58%;font-weight:400}
+@media print{.rs.chs{break-after:auto;break-inside:avoid}.rs.chs:nth-of-type(2n+1){break-after:page}.rs.chs:last-child{break-after:auto}.chs .cho{font-size:10pt;margin:2pt 0}.rs.chs h1{font-size:16pt;margin:5pt 0 0}.rs.chs .cols{margin-top:3pt}.rs.chs h2{font-size:11.5pt;margin:5pt 0 1pt}.chc{padding:2pt 0;gap:5pt}.chc>span{font-size:12pt;width:17pt}.chc>div>b{font-size:9.6pt}.chc>div{line-height:1.2}.chc p{font-size:8.8pt;margin:0;line-height:1.2}.chc small{font-size:8pt;line-height:1.2;display:block;color:#444}.rs.chs table{font-size:8.8pt;line-height:1.2}.rs.chs th,.rs.chs td{padding:1.6pt 5pt 1.6pt 0}.chs .tip{font-size:8.8pt;line-height:1.25;margin:4pt 0;padding:3pt 6pt;break-inside:avoid;background:none;color:#000;border:1.2pt solid #000;border-radius:3pt}.chs section{break-inside:auto!important}}
 </style>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="CC Study">
@@ -5837,12 +5839,139 @@ $("v-lessons").addEventListener("click",e=>{
   else{if(a!=="more"){g.t.push(+a);if(g.i===2)g.x=1}if(g.i<2)g.i++}
   drawWithout(g.n);if(g.e>=0){scrollTo(0,0);V.querySelector(".go .main").focus({preventScroll:true})}else{V.querySelector("[data-dw]:not(:disabled)").focus({preventScroll:true});V.querySelector(".dwl .dwn").scrollIntoView({block:"center"})}
 });
+/* The cheat code: the shortest revision copy. Five domains and one page of rules for unsure moments. The facts are in the revision sheets; here are the memory words.
+   # title|domain, 0 = none|one sentence|Hindi|trap. Then ## code: sign|memory word|what it stands for|how to picture it. Then ## see: what the question says|what to think. */
+const CHT=`# Security Principles|1|Know what is valuable and what can harm it. Choose a protection that fits, and act honestly.|पहले जानो क्या कीमती है, फिर उसे सही तरीके से बचाओ।|A password and a PIN are not MFA. Both are something you know.
+## code
+🏦|CIA|Confidentiality, Integrity, Availability|Your bank account: secret, correct, and there when you need it.
+🎫|I-A-A-A|Identification, Authentication, Authorization, Accounting|Your name, your proof, your rights, your record.
+📱|Know, Have, Are|The three kinds of proof|Password, phone, fingerprint. Two different kinds make MFA.
+🔓|Thief + broken lock|Threat + vulnerability = risk|There's only a risk if something valuable can be harmed.
+🙏|MATA|Mitigate, Avoid, Transfer, Accept|A mother's advice: be careful, don't go, take insurance, or live with it.
+📜|Why, What, How, Tip|Policy, Standard, Procedure, Guideline|The first three you must follow. The tip is only advice.
+🚰|TAP|Technical, Administrative, Physical controls|A system, a rule for people, a real lock.
+👨|PAPA|Protect society, Act honorably, Provide good service, Advance the profession|The four rules of the ISC2 Code of Ethics, in this order.
+## see
+Somebody read it who shouldn't|Confidentiality
+Somebody changed it wrongly|Integrity
+It's down when people need it|Availability
+He can't deny that he did it|Non-repudiation
+We buy insurance|Transfer the risk
+The risk left after all controls|Residual risk
+Step-by-step instructions|Procedure
+# Security Governance|2|Management decides, the business goes on, people stay alert, and numbers show if it works.|फ़ैसला management का, और काम रुकना नहीं चाहिए।|RAID keeps you running when a disk fails. It isn't a backup.
+## code
+👔|GRC|Governance, Risk, Compliance|Who decides? What can go wrong? Do we follow the rules?
+👪|Good Indian Parents Don't Really Rest|Govern, Identify, Protect, Detect, Respond, Recover|The six functions of NIST CSF 2.0.
+🩺|BIA comes first|Business impact analysis|First ask what hurts most when it stops. Then make the plan.
+🕯️|BC and DR|Business continuity, disaster recovery|The shop goes on with paper bills. The technician brings the computers back.
+⏱️|RTO and RPO|T = time until it's back. P = point in the past|RTO looks forward to the repair. RPO looks back at the lost data.
+💾|3-2-1|Three copies, two kinds of storage, one at another place|One flood must not take them all.
+🍛|Hot, warm, cold site|Ready now, partly ready, almost empty|Food on the table, a kitchen with a stove, an empty room.
+✋|Stop, Verify, Report|What to do with a strange call or message|Call back on a number that you already know.
+📈|KPI and KRI|P = performance. R = risk|Your speed on the way, and the warning lamp.
+## see
+The longest time it may be off|MTD
+How much new data we may lose|RPO
+Talk through the plan at a table|Tabletop exercise
+A false email to one chosen person|Spear phishing
+A false email to the big boss|Whaling
+A false phone call|Vishing
+Walks in behind you, without asking|Tailgating
+Rules for payment cards|PCI DSS
+# Identity and Access Management|3|The right person gets the right access, and only as long as it's needed.|सही आदमी, सही चाबी, सही समय तक।|A forgotten account of somebody who has left is still an open door. Switch it off on the last day.
+## code
+📶|Join, Move, Leave|Give access, change it, take it away|Like a SIM card: activate, change the plan, switch off.
+🔑|Least privilege|Only the rights that the job needs|A key for one room, not for the whole house.
+🤫|Need to know|Only the information that the task needs|You're a doctor, but you read only your own patients' files.
+🤝|SoD|Separation of duties|One orders, another one pays.
+🙋|DAC|D: the owner decides|You share your own photo with whom you like.
+🏷️|MAC|M: must follow the label|"Secret" stays secret, even if the owner wants to share it.
+👷|RBAC|R: role|The job gives you the rights.
+🧩|ABAC|A: attributes|Who, which device, where, and when, all together.
+🚪|SSO|Single sign-on|One key for many doors. So protect it with MFA.
+🧰|PAM|Privileged access management|The admin keys stay in a guarded box.
+## see
+Still has the rights of his old job|Privilege creep
+Two people must act together|Dual control
+Two people cheat together|Collusion
+We accept another company's login|Federation
+Two doors, only one opens at a time|Mantrap
+A login in Mumbai, 5 minutes later in London|Impossible travel
+# Networking and Cloud Security|4|Divide the network, check everybody, and know which part of the cloud is your job.|Network को बाँटो, सबको जाँचो, और cloud में अपना काम जानो।|A VPN protects the way. It doesn't clean an infected laptop.
+## code
+🍕|All People Seem To Need Data Processing|Application, Presentation, Session, Transport, Network, Data link, Physical|The OSI layers, from 7 down to 1.
+📮|TCP and UDP|TCP checks the delivery. UDP only sends|A registered letter, and a live cricket commentary.
+🚢|22, 53, 80, 443, 3389|SSH, DNS, HTTP, HTTPS, RDP|80 is an open postcard. 443 is a closed envelope.
+🐕|IDS and IPS|D = detects. P = prevents|A dog that barks, and a dog that also bites.
+🏨|DMZ|A middle zone for public servers|The lobby of a hotel: guests may come in, but not into the rooms.
+✈️|Zero trust|Never trust, always verify|Like an airport: you show your papers again and again.
+🍽️|IaaS, PaaS, SaaS|Infrastructure, platform, software as a service|Rent an empty kitchen, use a ready kitchen, eat in a restaurant.
+🤖|MR ROB|Measured service, Rapid elasticity, Resource pooling, On-demand self-service, Broad network access|The five features of the cloud.
+## see
+Where does the public web server go?|DMZ
+A safe tunnel over the internet|VPN
+Protects a web page from SQL injection|WAF
+Trouble must not spread|Segmentation
+Thousands of devices flood a service|DDoS
+Sits secretly between two people|On-path attack
+A false Wi-Fi with a name you know|Evil twin
+The right name leads to a false address|DNS poisoning
+Who is responsible for your data in the cloud?|Always you
+# Security Operations and Incident Response|5|Protect the data, watch the logs, react in the right order, and change nothing without approval.|Data बचाओ, log देखो, सही क्रम में काम करो।|A digital signature doesn't hide the message. It shows who sent it, and that nobody changed it.
+## code
+🥞|Can Some Uncle Share A Dosa?|Create, Store, Use, Share, Archive, Destroy|The life of data.
+🚚|Rest, transit, use|The three states of data|In the cupboard, on the road, on the table.
+🔐|Their public key hides, my private key signs|Encrypt with the receiver's public key, sign with your own private key|Everybody may close Maya's letter box. Only Maya can open it.
+👆|Hash|One way only|A fingerprint: you can compare it, but not make a person from it.
+🚨|Please Don't Cut Electricity, Ravi, Listen!|Prepare, Detect, Contain, Eradicate, Recover, Lessons learned|Incident response in order. And it's true: disconnect the infected PC, but don't switch it off.
+🐎|Virus, worm, Trojan|Needs a person, spreads alone, looks useful|A cold after a handshake, a rat in the pipes, a false gift.
+🧽|Clear, purge, destroy|Overwrite, resist a laboratory, shred or burn|From light to strong.
+📝|Ask, approve, test, way back|Change management|No approval, no change.
+🎨|Red, blue, purple|Attack, defend, both together|Red like fire, blue like the police.
+## see
+Collects logs from everywhere|SIEM
+An alarm, but no problem|False positive
+A problem, but no alarm|False negative
+One computer is infected. What first?|Contain it
+Before a penetration test|Written permission
+Who held the evidence, and when?|Chain of custody
+A hole, and no fix exists yet|Zero-day
+How to store passwords|Hash with salt
+The same safe settings everywhere|Baseline
+# When you aren't sure|0|Eight rules that often help to choose between two good answers. They are a help, not a law.|दो जवाब सही लगें, तो ये नियम याद करो।|Read the question again. Look for BEST, FIRST, MOST, LEAST and NOT.
+## code
+🧍|People first|Human safety comes before data and machines|If there's a fire, everybody goes out first.
+✍️|Permission first|No test without written permission|Even if you mean well.
+👔|Management decides|Risks are accepted by management, not by technicians|You explain the risk. They decide.
+🛑|Stop it, then clean|Contain before you eradicate|First close the water, then dry the floor.
+🔍|Look, then act|Assess before you buy or build|First the doctor's test, then the medicine.
+🤏|As little as possible|Least privilege, need to know, deny by default|If one answer gives fewer rights and the work still goes on, look at it twice.
+🌱|The cause, not the sign|Repair why it happened|A new bucket doesn't repair the pipe.
+🧅|Several layers|Defense in depth|One lock alone is never the whole answer.`.split(/^# /m).slice(1).map(b=>{const [a,c,d]=b.trim().split(/\n## \w+\n/),[t,n,o,h,x]=a.trim().split("|"),r=y=>y?y.trim().split("\n").map(l=>l.split("|")):[];return{t,d:+n,o,h,x,c:r(c),s:r(d)}});
+let chHide=false;
+const chHTML=(x,n,hide)=>{const u=(id,h,l)=>hide?'<button type="button" data-chu="'+id+'" aria-label="Show: '+l.replace(/"/g,"&quot;")+'">Show</button>':h;
+  return'<div class="sheet rs chs">'+(n?hiBtn():"")+"<h1>"+x.t+"</h1><small>"+(x.d?"Domain "+x.d+" of 5 · about "+WT[x.d-1]+"% of the exam":"For the last seconds before you choose")+'</small><p class="cho"><b>'+x.o+"</b></p>"+(n?hiHTML2(x.h):"")+'<div class="cols"><section><h2>'+(x.d?"Memory words":"The rules")+"</h2>"+x.c.map((r,i)=>'<div class="chc"><span aria-hidden="true">'+r[0]+"</span><div><b>"+r[1]+'</b><div class="cha">'+u("c"+i,"<p>"+r[2]+"</p><small>"+r[3]+"</small>",r[1])+"</div></div></div>").join("")+"</section>"+(x.s.length?"<section><h2>You read it, you think it</h2><table>"+x.s.map((r,i)=>"<tr><th>"+r[0]+'</th><td class="cha">'+u("s"+i,"<b>"+r[1]+"</b>",r[0])+"</td></tr>").join("")+"</table></section>":"")+'<p class="tip"><b>'+(x.d?"Trap:":"And always:")+"</b> "+x.x+"</p></div></div>"};
+function drawCheat(n){
+  const v=$("v-lessons"),x=CHT[n-1],all=n===CHT.length+1,back='<a class="back" href="'+(n?'#cheat">The cheat code':'#lessons">All lessons')+"</a>";
+  if(!x&&!all){chHide=false;v.innerHTML='<div class="pad">'+back.replace("#cheat","#lessons")+'<h1>The cheat code</h1><p>Your revision copy: all 5 domains in the shortest form. <b>Remember the word, and the rest comes back.</b></p><p>Read one page, tap <b>Hide</b>, and say it aloud. It works best after the lesson. In the exam you may not take anything with you, so it has to be in your head.</p></div>'+CHT.map((y,i)=>'<a class="row" href="#cheat-'+(i+1)+'"><span><strong>'+(y.d?y.d+". ":"")+y.t+"</strong><small>"+y.o+"</small></span><em>"+(y.d?WT[y.d-1]+"%":"Open")+"</em></a>").join("")+'<a class="row" href="#cheat-'+(CHT.length+1)+'"><span><strong>Everything on one page</strong><small>To scroll through quickly, or to print</small></span><em>Open</em></a><p class="pad">Need more detail? The <a href="#sheets">revision sheets</a> have all the facts.</p>';return}
+  const hide=chHide&&!all;
+  v.innerHTML='<div class="pad np" style="padding-bottom:0">'+back+'<div class="go" style="margin-top:8px">'+(all?'<button type="button" class="main" data-ch="print">Print</button>':'<button type="button" class="main" data-ch="hide" aria-pressed="'+hide+'">'+(hide?"Show everything":"Hide, and test me")+"</button>")+'</div><p id="chn" role="status">'+(hide?"Say it aloud first. Then tap Show.":"")+"</p>"+(all&&!OFFLINE?'<p><small>If Print does nothing here, open this page on <a href="https://jkdholakiya.github.io/cc-study/#cheat-'+n+'" target="_blank" rel="noopener">your GitHub page</a>.</small></p>':"")+"</div>"+(all?CHT.map(y=>chHTML(y,0)).join(""):chHTML(x,n,hide)+'<div class="pad np"><div class="go" style="margin-top:0"><a class="btn main" href="#cheat'+(n<CHT.length?"-"+(n+1):"")+'">'+(n<CHT.length?"Next: "+CHT[n].t:"All pages")+"</a></div>"+(x.d?'<p><a href="#sheet-'+x.d+'">All the facts of this domain</a></p>':'<p><a href="#words">Practise the key words</a></p>')+"</div>");
+}
+$("v-lessons").addEventListener("click",e=>{
+  const [a,q]=location.hash.slice(1).split("-"),n=+q||0,b=e.target.closest("[data-ch],[data-chu]");if(a!=="cheat"||!n||!b)return;
+  if(b.dataset.ch==="print"){window.print();return}
+  if(b.dataset.ch==="hide"){chHide=!chHide;drawCheat(n);return}
+  const x=CHT[n-1],i=+b.dataset.chu.slice(1),c=b.parentElement,r=b.dataset.chu[0]==="c"?x.c[i]:x.s[i];c.innerHTML=b.dataset.chu[0]==="c"?"<p>"+r[2]+"</p><small>"+r[3]+"</small>":"<b>"+r[1]+"</b>";c.tabIndex=-1;c.focus({preventScroll:true});
+  const k=$("v-lessons").querySelectorAll("[data-chu]").length;$("chn").textContent=k?k+" left.":"Finished. Do it again tomorrow, without looking first.";if(!k)mark()
+});
+addEventListener("beforeprint",()=>{const n=+location.hash.split("cheat-")[1]||0;if(n&&chHide){chHide=false;drawCheat(n)}});
 /* All notes on one page: say the note first, then open it. */
 function drawNotes(){
   $("v-lessons").innerHTML='<div class="card pad"><a class="back" href="#lessons">All lessons</a>'+hiBtn()+'<h1>One note per lesson</h1><p>Read the title and say what you remember. Then open it and compare.</p>'+lessons.map((l,i)=>'<details class="qd"><summary><strong>'+l.id+". "+l.t+"</strong><em>Show</em></summary>"+shortHTML(NT[i])+noteHTML(NT[i])+'<p><a href="#lesson-'+l.id+'">Open the lesson</a></p></details>').join("")+"</div>";
 }
 /* The top of the Lessons page: one next step, and one line of help. Keep it this short, so that the lessons start on the first screen. New things go into LSW. */
-const LSW=()=>[["zero","The basics aren't clear","From zero","12 basic ideas, one small problem at a time"],["root","One word isn't clear","The root finder","Finds the idea that's missing below a word"],["chat-"+cvNow(),"Less reading","A lesson as a chat","The same lesson, but you talk instead of read"],["living","Show me","The living message","Send a message, and watch what a thief sees"],["teacher","Let me think","The wrong teacher","Rahul's sentences sound right. Find the one that isn't"],["without","A game","A day without","One protection has disappeared. Which one?"]];
+const LSW=()=>[["cheat","Quick revision","The cheat code","All 5 domains in memory words. To repeat, hide and test yourself"],["zero","The basics aren't clear","From zero","12 basic ideas, one small problem at a time"],["root","One word isn't clear","The root finder","Finds the idea that's missing below a word"],["chat-"+cvNow(),"Less reading","A lesson as a chat","The same lesson, but you talk instead of read"],["living","Show me","The living message","Send a message, and watch what a thief sees"],["teacher","Let me think","The wrong teacher","Rahul's sentences sound right. Find the one that isn't"],["without","A game","A day without","One protection has disappeared. Which one?"]];
 const lsTop=()=>{const x=lessons.find(l=>!les["l"+l.id]?.done),k=x&&les["l"+x.id]?.step;return'<div class="pad"><h1>Lessons</h1>'+(x?'<a class="btn main" id="lnext" href="#lesson-'+x.id+'">'+(k||x.id>1?"Go on":"Start")+": Lesson "+x.id+(k?", part "+(k+1):"")+"</a>":"<p><b>All lessons are done.</b> Now practise, and repeat what is weak.</p>")+'</div><div class="lhelp" role="group" aria-label="Help">'+LSW().map(w=>'<a href="#'+w[0]+'">'+w[1]+"</a>").join("")+'<button type="button" data-jump>All games</button></div>'};
 const lsWays=()=>'<h2 class="grp">Learn it another way</h2>'+LSW().map(w=>'<a class="row" href="#'+w[0]+'"><span><strong>'+w[2]+"</strong><small>"+w[3]+"</small></span><em>Open</em></a>").join("");
 function drawLessons(n){
@@ -6475,7 +6604,7 @@ const sheetHTML=(x,hide)=>'<div class="sheet rs"><a class="back np" href="#sheet
 const sheetNow=()=>{const [a,n]=location.hash.slice(1).split("-");return a==="sheet"?+n||0:0};
 function drawSheets(n){
   const v=$("v-lessons"),x=SH[n-1],all=n===SH.length+1;
-  if(!x&&!all){cover=false;v.innerHTML='<div class="pad"><a class="back" href="#lessons">All lessons</a><h1>Revision sheets</h1><p>One page for each exam domain, plus one for numbers and things that are easy to mix up. Cover the answers and test yourself, or print them.</p></div>'+SH.map((s,i)=>'<a class="row" href="#sheet-'+(i+1)+'"><span><strong>'+s.t+"</strong><small>"+s.n+"</small></span><em>Open</em></a>").join("")+'<a class="row" href="#sheet-'+(SH.length+1)+'"><span><strong>All six sheets</strong><small>For printing: six A4 pages</small></span><em>Open</em></a>';return}
+  if(!x&&!all){cover=false;v.innerHTML='<div class="pad"><a class="back" href="#lessons">All lessons</a><h1>Revision sheets</h1><p>One page for each exam domain, plus one for numbers and things that are easy to mix up. Cover the answers and test yourself, or print them.</p><p>Too long? <a href="#cheat">The cheat code</a> has only the memory words.</p></div>'+SH.map((s,i)=>'<a class="row" href="#sheet-'+(i+1)+'"><span><strong>'+s.t+"</strong><small>"+s.n+"</small></span><em>Open</em></a>").join("")+'<a class="row" href="#sheet-'+(SH.length+1)+'"><span><strong>All six sheets</strong><small>For printing: six A4 pages</small></span><em>Open</em></a>';return}
   const hide=cover&&!all;
   v.innerHTML='<div class="pad np" style="padding-bottom:0"><div class="go" style="margin-top:0">'+(all?"":'<button type="button" class="main" data-sh="cover" aria-pressed="'+hide+'">'+(hide?"Show all answers":"Cover the answers")+"</button>")+'<button type="button" data-sh="print">Print</button></div><p id="sn" role="status">'+(hide?"Say each answer aloud, then tap Show to check.":"")+"</p>"+(OFFLINE?"":'<p><small>If Print does nothing here, open the same sheet on <a href="https://jkdholakiya.github.io/cc-study/#sheet-'+n+'" target="_blank" rel="noopener">your GitHub page</a>.</small></p>')+"</div>"+(all?SH.map(s=>sheetHTML(s)).join(""):sheetHTML(x,hide))+(all?"":'<div class="pad np"><a class="main btn" href="'+(n<SH.length?"#sheet-"+(n+1):"#sheets")+'">'+(n<SH.length?"Next sheet":"All sheets")+"</a></div>");
 }
@@ -7360,11 +7489,11 @@ $("weeks").addEventListener("change",async e=>{
 
 function route(){
   let h=location.hash.slice(1)||"read";if(h==="lesson")h="lessons";
-  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",progress:"path",weak:"path",career:"path",day:"path",focus:"path",week:"path",level:"mcq",telecom:"lessons",sim:"lessons",drill:"mcq",sync:"sync",review:"quiz",revise:"quiz",cards:"quiz",exam:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",notes:"lessons",guess:"lessons",pairs:"lessons",words:"lessons",without:"lessons",teacher:"lessons",living:"lessons",root:"lessons",zero:"lessons",break:"lessons",five:"lessons",chat:"lessons",panch:"lessons",kabadi:"lessons",whowas:"lessons",sketch:"lessons",house:"lessons",hand:"lessons",comics:"lessons",comic:"lessons",logs:"lessons",passport:"lessons",badweek:"lessons",seal:"lessons",clinic:"lessons",journey:"lessons",wall:"lessons",spot:"lessons",escape:"lessons",seat:"lessons",trip:"lessons",thief:"lessons",society:"lessons",dabba:"lessons",biryani:"lessons",wedding:"lessons",scam:"lessons",tambola:"lessons",cricket:"lessons",switch:"lessons",risk:"lessons",doors:"lessons",disaster:"lessons",keys:"lessons",build:"lessons",detect:"lessons",train:"lessons",night:"lessons",defend:"lessons",teach:"lessons",aloud:"lessons",india:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
+  const [a,n]=h.split("-"),tab={read:"read",lessons:"lessons",lesson:"lessons",quiz:"quiz",path:"path",ready:"path",progress:"path",weak:"path",career:"path",day:"path",focus:"path",week:"path",level:"mcq",telecom:"lessons",sim:"lessons",drill:"mcq",sync:"sync",review:"quiz",revise:"quiz",cards:"quiz",exam:"quiz",write:"quiz",mcq:"mcq",glossary:"lessons",notes:"lessons",guess:"lessons",pairs:"lessons",words:"lessons",cheat:"lessons",without:"lessons",teacher:"lessons",living:"lessons",root:"lessons",zero:"lessons",break:"lessons",five:"lessons",chat:"lessons",panch:"lessons",kabadi:"lessons",whowas:"lessons",sketch:"lessons",house:"lessons",hand:"lessons",comics:"lessons",comic:"lessons",logs:"lessons",passport:"lessons",badweek:"lessons",seal:"lessons",clinic:"lessons",journey:"lessons",wall:"lessons",spot:"lessons",escape:"lessons",seat:"lessons",trip:"lessons",thief:"lessons",society:"lessons",dabba:"lessons",biryani:"lessons",wedding:"lessons",scam:"lessons",tambola:"lessons",cricket:"lessons",switch:"lessons",risk:"lessons",doors:"lessons",disaster:"lessons",keys:"lessons",build:"lessons",detect:"lessons",train:"lessons",night:"lessons",defend:"lessons",teach:"lessons",aloud:"lessons",india:"lessons",companies:"lessons",cases:"lessons",case:"lessons",labs:"lessons",lab:"lessons",sheets:"lessons",sheet:"lessons",incidents:"lessons",pictures:"lessons",incident:"lessons"}[a]||"read";
   for(const x of["read","lessons","quiz","mcq","path","sync"])$("v-"+x).hidden=x!==tab;
   document.querySelectorAll("#tabs a").forEach(l=>l.hash==="#"+tab?l.setAttribute("aria-current","page"):l.removeAttribute("aria-current"));
   if(tab==="read"){drawChips();drawFeed()}
-  if(tab==="lessons")a==="glossary"?drawGlossary():a==="notes"?drawNotes():a==="guess"?(gm=null,drawGuess()):a==="without"?(dwg?.e>=0&&(dwg=null),drawWithout(+n||0)):a==="teacher"?(wtg?.s===2&&(wtg=null),drawTeacher(+n||0)):a==="living"?(lmg&&lmg.n===n&&(lmg.n=null),drawLiving(n)):a==="root"?drawRoot(n):a==="zero"?drawZero(+n||0):a==="break"?(zrb=null,drawBreak()):a==="five"?(fvg?.end&&(fvg=null),drawFive()):a==="chat"?(drawChat(+n||0),cvBack()):a==="panch"?(pcg=null,drawPanch()):a==="kabadi"?(kbg=null,drawKabadi()):a==="whowas"?(wwg=null,drawWho()):a==="sketch"?drawSketch(+n||0):a==="house"?drawHouse():a==="hand"?drawHand():a==="comics"||a==="comic"?drawComic(+n||0):a==="logs"?(lgg=null,drawLogs()):a==="passport"?drawPassport():a==="badweek"?(bwg=null,drawBadWeek()):a==="seal"?(slg=null,drawSeal()):a==="clinic"?(mwg=null,drawClinic()):a==="journey"?(jrn=null,drawJourney()):a==="wall"?(fwl=null,drawWall()):a==="spot"?(spg=null,drawSpot()):a==="escape"?drawEscape():a==="seat"?drawSeat():a==="trip"?(gog=null,drawTrip()):a==="thief"?(ptg=null,drawThief()):a==="society"?(rlg=null,drawRules()):a==="dabba"?(dbg=null,drawDabba()):a==="biryani"?(clg=null,drawCloud()):a==="wedding"?(wdg=null,drawWedding()):a==="scam"?(scm=null,drawScam()):a==="tambola"?drawTambola():a==="cricket"?drawCricket():a==="switch"?(swb=null,drawSwitch()):a==="risk"?(rdk=null,drawRisk()):a==="doors"?(adk=null,drawDoor()):a==="disaster"?(drg=null,drawDr()):a==="keys"?(kct=null,drawKeys()):a==="build"?(nbw=null,drawBuild()):a==="detect"?(dtv=null,drawDetect()):a==="train"?(trn=null,drawTrain()):a==="night"?(nShift=null,drawNight()):a==="defend"?(dGame=null,drawDefend()):a==="teach"?(rhg=null,drawTeach()):a==="words"?(kwr=null,drawWords()):a==="pairs"?(pq7=null,drawPairs()):a==="aloud"?(wk=null,drawWalk()):a==="india"?drawIndia():a==="telecom"?drawTelecom(+n||0):a==="sim"?(sm=null,drawSim(+n||0)):a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):a==="pictures"?drawPics():a==="incidents"||a==="incident"?drawIncs(a==="incident"):drawLessons(a==="lesson"?+n:0);
+  if(tab==="lessons")a==="glossary"?drawGlossary():a==="notes"?drawNotes():a==="guess"?(gm=null,drawGuess()):a==="cheat"?drawCheat(+n||0):a==="without"?(dwg?.e>=0&&(dwg=null),drawWithout(+n||0)):a==="teacher"?(wtg?.s===2&&(wtg=null),drawTeacher(+n||0)):a==="living"?(lmg&&lmg.n===n&&(lmg.n=null),drawLiving(n)):a==="root"?drawRoot(n):a==="zero"?drawZero(+n||0):a==="break"?(zrb=null,drawBreak()):a==="five"?(fvg?.end&&(fvg=null),drawFive()):a==="chat"?(drawChat(+n||0),cvBack()):a==="panch"?(pcg=null,drawPanch()):a==="kabadi"?(kbg=null,drawKabadi()):a==="whowas"?(wwg=null,drawWho()):a==="sketch"?drawSketch(+n||0):a==="house"?drawHouse():a==="hand"?drawHand():a==="comics"||a==="comic"?drawComic(+n||0):a==="logs"?(lgg=null,drawLogs()):a==="passport"?drawPassport():a==="badweek"?(bwg=null,drawBadWeek()):a==="seal"?(slg=null,drawSeal()):a==="clinic"?(mwg=null,drawClinic()):a==="journey"?(jrn=null,drawJourney()):a==="wall"?(fwl=null,drawWall()):a==="spot"?(spg=null,drawSpot()):a==="escape"?drawEscape():a==="seat"?drawSeat():a==="trip"?(gog=null,drawTrip()):a==="thief"?(ptg=null,drawThief()):a==="society"?(rlg=null,drawRules()):a==="dabba"?(dbg=null,drawDabba()):a==="biryani"?(clg=null,drawCloud()):a==="wedding"?(wdg=null,drawWedding()):a==="scam"?(scm=null,drawScam()):a==="tambola"?drawTambola():a==="cricket"?drawCricket():a==="switch"?(swb=null,drawSwitch()):a==="risk"?(rdk=null,drawRisk()):a==="doors"?(adk=null,drawDoor()):a==="disaster"?(drg=null,drawDr()):a==="keys"?(kct=null,drawKeys()):a==="build"?(nbw=null,drawBuild()):a==="detect"?(dtv=null,drawDetect()):a==="train"?(trn=null,drawTrain()):a==="night"?(nShift=null,drawNight()):a==="defend"?(dGame=null,drawDefend()):a==="teach"?(rhg=null,drawTeach()):a==="words"?(kwr=null,drawWords()):a==="pairs"?(pq7=null,drawPairs()):a==="aloud"?(wk=null,drawWalk()):a==="india"?drawIndia():a==="telecom"?drawTelecom(+n||0):a==="sim"?(sm=null,drawSim(+n||0)):a==="companies"?drawCos():a==="cases"||a==="case"?drawCases(+n||0):a==="labs"||a==="lab"?drawLabs(+n||0):a==="sheets"||a==="sheet"?drawSheets(+n||0):a==="pictures"?drawPics():a==="incidents"||a==="incident"?drawIncs(a==="incident"):drawLessons(a==="lesson"?+n:0);
   if(tab==="quiz"){if(a==="write")drawWrite(+n||0);else if(a==="cards"){fc=null;drawCards()}else if(a==="exam"){xpick=null;xask=false;drawExam(n)}else{if(h!==hashNow&&n)qi[+n]=null;rv=null;quizView()}}
   if(tab==="mcq"){const f=a==="drill"?drill(h.slice(6)):null;if(f?.id!==mf?.id)mq=null;mf=f;if(a==="mcq"&&TOPICS[+n]&&+n){mt=+n;ml=-1;mq=null}if(a==="level"&&PREP[n-1]){mt=0;ml=+n;mq=null}if(mq?.c!=null)mq=null;drawMcq()}
   if(tab==="path")drawPath();
